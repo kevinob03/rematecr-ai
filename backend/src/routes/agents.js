@@ -22,6 +22,7 @@ import { readAgentConfig } from '../services/agents/provider.js';
 import { createRemyAgent } from '../services/agents/remy/remy.js';
 import { createRemyController } from '../controllers/remy.js';
 import { createIntegrationReadinessController } from '../controllers/integration-readiness.js';
+import { createAiProviderCheckController } from '../controllers/ai-provider-check.js';
 
 export function configureAgentRoutes({ env = process.env, fetchImpl = globalThis.fetch, storageDir } = {}) {
   storageDir ??= join(repositoryRoot,'.local','documents');
@@ -51,6 +52,8 @@ export function configureAgentRoutes({ env = process.env, fetchImpl = globalThis
     const documentsController=createDocumentsController(documents);
     const extractor = createExtractAgent({config,documents,executions,storageDir,fetchImpl});
     router.get('/admin/integrations',requireRoles('admin'),createIntegrationReadinessController({env,agentConfigured:Boolean(config),aiBackupConfigured,aiDeepseekConfigured,databaseKind:db.kind}));
+    router.post('/admin/integrations/ai-check',requireRoles('admin'),limit,
+      validate({body:z.strictObject({})}),createAiProviderCheckController({config,fetchImpl}));
     router.get('/capabilities', (_req, res) => res.json({ financeAgent: Boolean(config), comparisonAgent: Boolean(config), searchAgent: Boolean(config), scoreAgent: true, extractAgent: Boolean(config), ragAgent: Boolean(config), remyAgent: Boolean(config), demoAccountsEnabled }));
     router.post('/agents/remy', requireRoles('buyer'), limit,
       validate({body:z.strictObject({query:z.string().trim().min(2).max(500)})}),

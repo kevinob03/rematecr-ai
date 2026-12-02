@@ -36,6 +36,8 @@ Antes de preparar el entorno final, ejecutá `npm run preflight:production`. El 
 
 La contraseña pública de las cuentas ficticias es `RemateCR-demo-2026!`.
 
+En el inicio de sesión local hay botones de acceso rápido por perfil. Solo aparecen en desarrollo y cuando están activos los datos de demostración.
+
 | Cuenta de demostración | Qué permite revisar |
 | --- | --- |
 | `comprador@example.test` | Comparar los vehículos, registrar una solicitud y consultar su estado. |

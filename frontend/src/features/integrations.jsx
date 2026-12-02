@@ -1,4 +1,6 @@
 import {CheckCircle2, CircleAlert, CircleDashed, Link2} from 'lucide-react'
+import {useState} from 'react'
+import {api} from '../api/client.js'
 import {useRemote} from '../api/useRemote.js'
 import {Loading,PageHeading,Problem} from '../components/ui.jsx'
 
@@ -10,8 +12,14 @@ function State({configured,connectionChecked}){
 
 export function IntegrationReadiness(){
   const remote=useRemote('/admin/integrations')
+  const [aiCheck,setAiCheck]=useState({pending:false,data:null,error:null})
+  async function checkAi(){
+    setAiCheck({pending:true,data:null,error:null})
+    try{setAiCheck({pending:false,data:await api('/admin/integrations/ai-check',{method:'POST',body:{}}),error:null})}
+    catch(error){setAiCheck({pending:false,data:null,error:error.message})}
+  }
   return <>
-    <PageHeading title="Integraciones y preparación">Este panel muestra si hay configuración local. No prueba conexión ni revela valores secretos.</PageHeading>
+    <PageHeading title="Integraciones y preparación">Revisá la configuración local y probá la IA con una consulta sintética. Este panel nunca revela valores secretos.</PageHeading>
     {remote.pending?<Loading label="Consultando configuración"/>:remote.error?<Problem error={remote.error} retry={remote.retry}/>:<>
       <section className="card form-card stack">
         <h2>Entorno actual</h2>
@@ -21,8 +29,14 @@ export function IntegrationReadiness(){
       </section>
       <div className="stack integration-list">
         {remote.data.integrations.map(item=><article className="card form-card stack" key={item.id}>
-          <div className="section-heading"><h2><Link2 size={18} aria-hidden="true"/> {item.name}</h2><State configured={item.configured} connectionChecked={item.connectionChecked}/></div>
-          <p>{item.detail}</p>
+          <div className="section-heading"><h2><Link2 size={18} aria-hidden="true"/> {item.name}</h2><State configured={item.configured} connectionChecked={item.connectionChecked||(item.id==='ai'&&Boolean(aiCheck.data))}/></div>
+          <p>{item.id==='ai'&&aiCheck.data?`La prueba sintética respondió correctamente con ${aiCheck.data.provider.id} (${aiCheck.data.provider.model}).`:item.detail}</p>
+          {item.id==='ai'?<>
+            <p>La prueba envía datos sintéticos. Si los proveedores gratuitos fallan, DeepSeek puede generar cargos por consumo.</p>
+            <div><button className="button secondary" type="button" disabled={!item.configured||aiCheck.pending} onClick={checkAi}>{aiCheck.pending?'Comprobando…':'Probar conexión de IA'}</button></div>
+            {aiCheck.data?<p role="status">Orden de prueba: {aiCheck.data.attempts.map(provider=>provider.id).join(' → ')}.</p>:null}
+            {aiCheck.error?<p className="inline-error" role="alert">{aiCheck.error}</p>:null}
+          </>:null}
         </article>)}
       </div>
     </>}
