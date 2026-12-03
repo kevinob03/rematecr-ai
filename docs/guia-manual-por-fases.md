@@ -30,7 +30,7 @@ Revisada el 2 de diciembre de 2026. Esta guía ordena las conexiones, decisiones
 - [x] Crear una cuenta en Groq Console y una API key de prueba. La organización se mantiene en **Free**; no actualizar a Developer ni agregar método de pago.
 - [x] Completar `AI_BACKUP_API_URL`, `AI_BACKUP_API_KEY` y `AI_BACKUP_MODEL` en `backend/.env`. No compartir la clave por chat; permanece fuera de Git.
 - [x] DeepSeek está habilitado como último respaldo con autorización del titular. La conexión sintética directa y AG-06 desde la interfaz respondieron con `deepseek-flash`; este proveedor puede generar cargos.
-- [x] La aplicación intenta Groq una sola vez si el proveedor principal devuelve indisponibilidad, límite/cuota, timeout o una respuesta JSON inválida. El recorrido sintético confirmó el fallback. No reintenta fallos de solicitud HTTP 400.
+- [x] La aplicación intenta cada proveedor configurado como máximo una vez y continúa ante errores HTTP, de red, timeout o JSON inválido. No repite solicitudes al mismo proveedor.
 - [ ] Usar solo datos ficticios en ambos proveedores. Gemini informa que la cuota gratuita puede usar solicitudes para mejorar sus productos; Groq no conserva por defecto solicitudes de inferencia, pero puede retenerlas hasta 30 días para confiabilidad y abuso.
 - [x] Reiniciar el backend. Se inició la aplicación localmente; API responde salud `ok` y el frontend responde HTTP 200.
 - [ ] Abrir **Integraciones** como administrador y usar **Probar conexión de IA**. La prueba envía datos sintéticos e informa cuál proveedor respondió.

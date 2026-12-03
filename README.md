@@ -57,7 +57,7 @@ En la ficha y en el comparador, **Ver referencia en USD** consulta la serie USD/
 
 ## Configuración y pruebas
 
-La integración de IA admite un proveedor principal y un respaldo OpenAI-compatible. Si el principal falla temporalmente, excede su cuota o devuelve JSON inválido, se intenta una vez con el respaldo. No se reintenta HTTP 400; la ejecución registra qué proveedor respondió. Las claves son independientes y se guardan solo en el backend.
+La integración de IA admite una cadena de proveedores OpenAI-compatible. Cada proveedor configurado se intenta como máximo una vez; ante errores HTTP (incluido 400), red, timeout o JSON inválido, se continúa con el siguiente. La ejecución registra el último proveedor y modelo intentados. DeepSeek puede generar cargos. Las claves son independientes y se guardan solo en el backend.
 
 - [Base de datos](database/README.md). Para usar un servidor PostgreSQL, configurá `DATABASE_URL` en `backend/.env`. Con un servidor externo, el sembrado ficticio requiere `DEMO_DATA=1` en un entorno local. La aplicación rechaza la base sembrada al arrancar en modo producción.
 - [Agente AG-06](backend/src/services/agents/finance/README.md). Se habilita con `AI_API_URL`, `AI_API_KEY` y `AI_MODEL`. Cuando está habilitado, el usuario decide si envía las partidas conocidas al proveedor para pedir una explicación. La aplicación calcula los importes siempre en Express.

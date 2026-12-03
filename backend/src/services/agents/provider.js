@@ -98,7 +98,7 @@ async function requestProvider({ provider, instruction, data, schema, fetchImpl 
     if (!response.ok) {
       await response.body?.cancel();
       const error = unavailable();
-      error.retryable = response.status !== 400;
+      error.retryable = true;
       throw error;
     }
     return await readCompletion(response, schema);

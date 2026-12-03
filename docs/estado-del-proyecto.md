@@ -25,7 +25,7 @@ Los porcentajes se redondean al reportarlos. Subirán cuando se completen o vali
 
 ## Implementado en la demostración local
 
-- [x] Cadena Gemini → Groq → DeepSeek con fallback por fallos transitorios, timeout o JSON inválido; las ejecuciones registran proveedor y modelo. El panel incluye prueba sintética y un historial paginado de ejecuciones, protegido para administración y sin contenido de usuario.
+- [x] Cadena Gemini → Groq → DeepSeek: cada proveedor se intenta una vez y se continúa ante errores HTTP, de red, timeout o JSON inválido; las ejecuciones registran proveedor y modelo. El panel incluye prueba sintética e historial paginado, protegido para administración y sin contenido de usuario.
 - [x] Gemini → Groq validado con consulta sintética. DeepSeek está habilitado con autorización del titular; su conexión directa y AG-06 se comprobaron con datos de demostración. Falta validar AG-07 con perfil comprador.
 - [x] Accesos rápidos locales para comprador, comprador 2, administrador y auditor; solo se muestran en desarrollo con datos de demostración activos.
 
