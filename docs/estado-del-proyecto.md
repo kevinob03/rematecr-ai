@@ -1,19 +1,19 @@
 # Estado y checklist de RemateCR AI
 
-Revisado el 2 de diciembre de 2026. Las casillas marcadas describen funciones que ya están en el repositorio y en la demostración local. No implican que se hayan aceptado para producción ni que se hayan validado con servicios externos.
+Revisado el 3 de diciembre de 2026. Las casillas marcadas describen funciones que ya están en el repositorio y en la demostración local. No implican que se hayan aceptado para producción ni que se hayan validado con servicios externos.
 
 ## Avance estimado
 
-**Aproximadamente 75% completado; queda 25%.** Es una estimación por hitos ponderados, no un conteo de archivos o tareas. Considera anteproyecto y diseño (20%), aplicación principal (45%), gobernanza y seguridad (15%), integraciones y datos (10%), y validación y despliegue (10%).
+**Aproximadamente 76% completado; queda 24%.** Es una estimación por hitos ponderados, no un conteo de archivos o tareas. Considera anteproyecto y diseño (20%), aplicación principal (45%), gobernanza y seguridad (15%), integraciones y datos (10%), y validación y despliegue (10%).
 
 | Hito | Peso | Avance estimado | Aporte al total |
 | --- | ---: | ---: | ---: |
 | Anteproyecto y diseño | 20% | 100% | 20% |
-| Aplicación full stack | 45% | 86% | 38.7% |
-| Gobernanza y seguridad | 15% | 70% | 10.5% |
-| Integraciones, automatizaciones y datos | 10% | 40% | 4% |
+| Aplicación full stack | 45% | 87% | 39.15% |
+| Gobernanza y seguridad | 15% | 75% | 11.25% |
+| Integraciones, automatizaciones y datos | 10% | 45% | 4.5% |
 | Validación y despliegue | 10% | 15% | 1.5% |
-| **Total aproximado** | **100%** |  | **74.7%** |
+| **Total aproximado** | **100%** |  | **76.4%** |
 
 Los porcentajes se redondean al reportarlos. Subirán cuando se completen o validen hitos; configurar proveedores, autorizar fuentes y decidir políticas sigue pendiente aunque el código local esté implementado.
 
@@ -25,7 +25,7 @@ Los porcentajes se redondean al reportarlos. Subirán cuando se completen o vali
 
 ## Implementado en la demostración local
 
-- [x] Cadena Gemini → Groq → DeepSeek con fallback por fallos transitorios, timeout o JSON inválido; las ejecuciones registran proveedor y modelo. El panel incluye prueba sintética protegida para administración y limitada por tasa.
+- [x] Cadena Gemini → Groq → DeepSeek con fallback por fallos transitorios, timeout o JSON inválido; las ejecuciones registran proveedor y modelo. El panel incluye prueba sintética y un historial paginado de ejecuciones, protegido para administración y sin contenido de usuario.
 - [x] Gemini → Groq validado con consulta sintética. DeepSeek está habilitado con autorización del titular; su conexión directa y AG-06 se comprobaron con datos de demostración. Falta validar AG-07 con perfil comprador.
 - [x] Accesos rápidos locales para comprador, comprador 2, administrador y auditor; solo se muestran en desarrollo con datos de demostración activos.
 

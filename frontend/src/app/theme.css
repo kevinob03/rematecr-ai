@@ -219,6 +219,12 @@ svg { flex: none; }
 .demo-access { margin-top: 24px; }
 .demo-access h3, .demo-access p { margin: 0; }
 .demo-access .button { justify-content: flex-start; }
+.ai-execution-list { display: grid; gap: 0; list-style: none; margin: 0; padding: 0; }
+.ai-execution-list li { display: flex; justify-content: space-between; gap: 16px; padding: 14px 0; border-top: 1px solid var(--line); }
+.ai-execution-list li > div { display: grid; gap: 4px; }
+.ai-execution-list li > div:last-child { text-align: right; }
+.ai-execution-list span, .ai-execution-list time { color: var(--muted); font-size: .9rem; }
+@media (max-width: 640px) { .ai-execution-list li { flex-direction: column; gap: 8px; } .ai-execution-list li > div:last-child { text-align: left; } }
 .align-start { align-self: start; }
 .field { display: grid; gap: 7px; min-width: 0; }
 .field label { font-size: .89rem; font-weight: 660; }

@@ -24,5 +24,16 @@ export function createAiExecutionModel(db) {
         [id, provider, model],
       );
     },
+    async listRecent({ page, limit }) {
+      const { rows } = await db.query(
+        `SELECT agent_code AS "agentCode",provider,model,status,result_code AS "resultCode",
+                started_at AS "startedAt",completed_at AS "completedAt"
+         FROM ai_executions
+         ORDER BY started_at DESC,id DESC
+         LIMIT $1 OFFSET $2`,
+        [limit + 1, (page - 1) * limit],
+      );
+      return { items: rows.slice(0, limit), nextPage: rows.length > limit ? page + 1 : null };
+    },
   };
 }

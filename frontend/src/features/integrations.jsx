@@ -2,7 +2,8 @@ import {CheckCircle2, CircleAlert, CircleDashed, Link2} from 'lucide-react'
 import {useState} from 'react'
 import {api} from '../api/client.js'
 import {useRemote} from '../api/useRemote.js'
-import {Loading,PageHeading,Problem} from '../components/ui.jsx'
+import {displayDate} from '../app/format.js'
+import {Loading,PageHeading,Pagination,Problem} from '../components/ui.jsx'
 
 function State({configured,connectionChecked}){
   if(connectionChecked)return <span className="badge"><CheckCircle2 size={15} aria-hidden="true"/>Conexión comprobada</span>
@@ -12,6 +13,8 @@ function State({configured,connectionChecked}){
 
 export function IntegrationReadiness(){
   const remote=useRemote('/admin/integrations')
+  const [executionPage,setExecutionPage]=useState(1)
+  const executions=useRemote('/admin/integrations/ai-executions?page='+executionPage+'&limit=20')
   const [aiCheck,setAiCheck]=useState({pending:false,data:null,error:null})
   async function checkAi(){
     setAiCheck({pending:true,data:null,error:null})
@@ -39,6 +42,18 @@ export function IntegrationReadiness(){
           </>:null}
         </article>)}
       </div>
+      <section className="card form-card stack">
+        <div><h2>Actividad reciente de IA</h2><p>Registro técnico sin consultas, documentos ni identificadores de usuario.</p></div>
+        {executions.pending?<Loading label="Cargando actividad de IA"/>:executions.error?<Problem error={executions.error} retry={executions.retry}/>:executions.data.items.length===0?<p>Aún no hay ejecuciones registradas.</p>:<>
+          <ol className="ai-execution-list">
+            {executions.data.items.map((item,index)=><li key={item.startedAt+item.agentCode+index}>
+              <div><strong>{item.agentCode}</strong><span>{item.provider==='deepseek'?'DeepSeek':item.provider==='backup'?'Respaldo':item.provider==='primary'?'Principal':'Sin identificar'} · {item.model}</span></div>
+              <div><span>{item.status==='succeeded'?'Correcta':item.status==='in_progress'?'En curso':'Fallida'} · {item.resultCode||'sin código'}</span><time dateTime={item.startedAt}>{displayDate(item.startedAt)}</time></div>
+            </li>)}
+          </ol>
+          <Pagination page={executionPage} nextPage={executions.data.nextPage} onChange={setExecutionPage}/>
+        </>}
+      </section>
     </>}
   </>
 }
