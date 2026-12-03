@@ -25,6 +25,8 @@ El recorrido detallado para completar todo está en [Guía manual por fases](gui
 
 ## Preparar WF-01 para una fuente autorizada
 
+La revisión de fuentes está en [Fuentes de datos del catálogo](catalogo-fuentes-y-reutilizacion.md). Kevin informó que un encargado del BN dio autorización verbal para usar sus datos. No copies ni automatices fichas/fotos del BN hasta tener un correo de confirmación que cubra extracción automatizada, almacenamiento, republicación y fotos. El Boletín Judicial queda como fuente candidata; todavía no hay una descarga/API oficial estable integrada.
+
 - [ ] Importar `n8n/workflows/WF-01_Ingreso_CSV.json` en la misma instancia de n8n.
 - [ ] Crear la credencial HTTP Header Auth `RemateCR WF-01` con `Authorization: Bearer <N8N_WORKFLOW_TOKEN>`. El mismo secreto protege la entrada webhook y la llamada al backend; no lo guardés en el JSON.
 - [ ] Cambiar la URL del backend si n8n no alcanza `http://127.0.0.1:4310`. Configurar el origen autorizado para hacer POST al webhook protegido de n8n.

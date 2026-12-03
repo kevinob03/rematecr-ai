@@ -71,6 +71,8 @@ Estas medidas están implementadas en la demostración local. Su presencia en el
 
 ## Pendiente de implementación en el repositorio
 
+El análisis de fuentes está en [Fuentes de datos del catálogo](catalogo-fuentes-y-reutilizacion.md). A 3 de diciembre de 2026, no hay inventario real conectado: los bienes visibles siguen siendo demostrativos. BN autorizó verbalmente el uso según informó Kevin, pero los términos publicados piden autorización escrita para reutilizar contenido; no se ha hecho scraping ni se han copiado fichas/fotos. El Boletín Judicial es candidato para remates judiciales, pero Nexus.PJ no expone una API pública documentada que haya podido validar desde este entorno; no se marca una conexión automática como completada.
+
 - [ ] **WF-01: ingesta automática desde una fuente autorizada.** Endpoint y workflow n8n genérico implementados para recibir CSV autenticados y enviarlos a revisión; falta importar/configurar n8n, conectar el origen elegido y autorizar su uso y publicación.
 - [ ] **WF-03: indexación documental automatizada con n8n.** La aplicación ya consulta documentos aprobados; falta acordar el repositorio documental y automatizar la entrada.
 - [ ] **AG-04: visión por computadora.** Falta definir imágenes autorizadas y qué atributos visibles debe describir; por eso no se inventa aún su alcance.
