@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState } from 'react'
-import { ArrowRight, CircleHelp, ClipboardList, FileText, LayoutGrid, LogIn, LogOut, PlugZap, Scale, Search, ShieldCheck, Sparkles } from 'lucide-react'
+import { ArrowRight, CircleHelp, ClipboardList, ClipboardCheck, FileText, LayoutGrid, LogIn, LogOut, PlugZap, Scale, Search, ShieldCheck, Sparkles } from 'lucide-react'
 import { Link, Navigate, NavLink, Outlet, Route, Routes, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { Empty, Loading, PageHeading, Problem } from '../components/ui.jsx'
 import { useComparison } from './comparison.jsx'
@@ -14,6 +14,8 @@ import { LoginPage } from '../features/login.jsx'
 import { AccountAccess, PoliciesPage, Profile } from '../features/account.jsx'
 import { api } from '../api/client.js'
 import { IntegrationReadiness } from '../features/integrations.jsx'
+import { ListingSubmissionPage } from '../features/listing-submission.jsx'
+import { ListingReviewPage } from '../features/listing-review.jsx'
 
 const ComparePage = lazy(() => import('../features/compare.jsx').then(module => ({ default: module.ComparePage })))
 const CrmPage = lazy(() => import('../features/crm.jsx').then(module => ({ default: module.CrmPage })))
@@ -90,6 +92,7 @@ function Shell() {
         {user?.role === 'auditor' || user?.role === 'admin' ? <RailLink to="/auditoria" icon={ShieldCheck}>Auditoría</RailLink> : null}
         {user?.role === 'admin' && <RailLink to="/documentos" icon={FileCheck2}>Documentos</RailLink>}
         {user?.role === 'admin' && <RailLink to="/importaciones" icon={FileText}>Importaciones</RailLink>}
+        {user?.role === 'admin' && <RailLink to="/publicaciones" icon={ClipboardCheck}>Publicaciones</RailLink>}
         {user?.role === 'admin' && <RailLink to="/integraciones" icon={PlugZap}>Integraciones</RailLink>}
         {(user?.role === 'buyer' || user?.role === 'admin') && <RailLink to="/consultar-documentos" icon={FileText}>Consulta documental</RailLink>}
         {user?.role === 'buyer' && <RailLink to="/remy" icon={Sparkles}>Remy</RailLink>}
@@ -120,7 +123,7 @@ function HelpPage() {
   return <>
     <PageHeading title="Cómo usar RemateCR AI">Entendé los montos del catálogo y prepará tu evaluación.</PageHeading>
     <article className="card help-card">
-      <details open><summary>¿Qué significa el costo total estimado?</summary><p>Es la suma del precio publicado y los gastos incluidos en el escenario. Las reparaciones y otros gastos mostrados en la demostración corresponden a ejemplos ficticios.</p></details>
+      <details open><summary>¿Qué significa el costo total estimado?</summary><p>Es la suma del precio publicado y los gastos incluidos en el escenario. Las reparaciones y otros gastos forman parte del catálogo de demostración.</p></details>
       <details><summary>¿Qué pasa si desconozco un gasto?</summary><p>Dejá la partida en blanco en el comparador. El servicio devuelve los gastos pendientes y el subtotal de los valores conocidos. Ingresá 0 solo si sabés que el gasto es cero.</p></details>
       <details><summary>¿Quién ve una solicitud de seguimiento?</summary><p>El comprador que la registra y el equipo autorizado pueden consultar su información. Un administrador puede cambiar el estado, y el historial muestra cuándo se hizo cada cambio.</p></details>
       <details><summary>¿Puedo comprar o pujar desde el catálogo?</summary><p>RemateCR AI organiza la consulta, comparación y el seguimiento. La compra, adjudicación o puja se realiza con la fuente correspondiente.</p></details>
@@ -154,6 +157,8 @@ export function App() {
   return <Routes>
     <Route element={<Shell />}>
       <Route index element={<CatalogPage />} />
+      <Route path="/publicar" element={<ListingSubmissionPage />} />
+      <Route path="/publicaciones" element={<Require roles={['admin']}><ListingReviewPage /></Require>} />
       <Route path="/favoritos" element={<Require roles={['buyer']}><FavoritesPage /></Require>} />
       <Route path="/bienes/:assetId" element={<AssetPage />} />
       <Route path="/login" element={<LoginPage />} />

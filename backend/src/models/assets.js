@@ -1,6 +1,11 @@
 const selection = `
   a.id, a.title, a.category, a.summary, a.price,
+  a.details,
+  a.contact_name AS "contactName", a.contact_phone AS "contactPhone",
+  a.contact_method AS "contactMethod", a.contact_email AS "contactEmail",
   s.name AS source, s.status AS "sourceStatus", COALESCE(a.source_url,s.source_url) AS "sourceUrl",
+  COALESCE(gallery.images, '[]'::jsonb) AS images,
+  gallery.cover_image AS "coverImage",
   totals.estimated_total AS "estimatedTotal"
 `;
 
@@ -14,6 +19,11 @@ const withSourceAndTotals = `
     END AS estimated_total
     FROM asset_costs c WHERE c.asset_id = a.id
   ) totals
+  LEFT JOIN LATERAL (
+    SELECT jsonb_agg(jsonb_build_object('url', i.url, 'alt', i.alt) ORDER BY i.sort_order, i.id) AS images,
+           (array_agg(i.url ORDER BY i.sort_order, i.id))[1] AS cover_image
+    FROM asset_images i WHERE i.asset_id = a.id
+  ) gallery ON true
 `;
 
 function serializeAsset(row) {

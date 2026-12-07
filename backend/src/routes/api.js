@@ -1,4 +1,4 @@
-import { Router } from 'express';
+import express, { Router } from 'express';
 import { createFavoritesController } from '../controllers/favorites.js';
 import { createExchangeController } from '../controllers/exchange.js';
 import { createExchangeService } from '../services/exchange.js';
@@ -9,16 +9,24 @@ import { createCrmController } from '../controllers/crm.js';
 import { createHealthController } from '../controllers/health.js';
 import { createSimulationController } from '../controllers/simulations.js';
 import { createImportsController } from '../controllers/imports.js';
-import { limitLogin } from '../middlewares/request.js';
+import { createListingSubmissionController } from '../controllers/listing-submissions.js';
+import { createSicopOpenDataController } from '../controllers/sicop-open-data.js';
+import { limitLogin, limitListingSubmission } from '../middlewares/request.js';
 import { validate } from '../middlewares/validate.js';
 import { schemas } from './schemas.js';
 
-export function createApiRouter({ db, config, logger, auth, assets, audit, crm, imports, preferences, simulate, requireRoles, configureRoutes }) {
+export function createApiRouter({ db, config, logger, auth, assets, audit, crm, imports, listings, preferences, simulate, requireRoles, configureRoutes, sicopOpenData }) {
   const router = Router();
   const authController = createAuthController(auth, config);
   const assetController = createAssetController(assets);
   const crmController = createCrmController(crm);
   const importsController = createImportsController(imports);
+  const listingController = createListingSubmissionController(listings);
+  const sicopController = createSicopOpenDataController(sicopOpenData);
+
+  router.post('/listing-submissions',limitListingSubmission(),express.json({limit:'16mb'}),
+    validate({body:schemas.listingSubmission}),listingController.submit);
+  router.use(express.json({limit:'600kb'}));
 
   router.get('/health', createHealthController(db, logger));
   router.get('/policies', authController.policies);
@@ -40,7 +48,14 @@ export function createApiRouter({ db, config, logger, auth, assets, audit, crm, 
   router.post('/auth/logout', authController.logout);
 
   router.get('/assets', validate({ query: schemas.assets }), assetController.list);
+  router.get('/media/listings/:id',validate({params:schemas.id}),listingController.publicImage);
+  router.get('/listing-submissions/pending',requireRoles('admin'),validate({query:schemas.pagination}),listingController.pending);
+  router.get('/listing-submissions/:submissionId/images/:imageId',requireRoles('admin'),
+    validate({params:schemas.listingImageParams}),listingController.preview);
+  router.patch('/listing-submissions/:id',requireRoles('admin'),
+    validate({params:schemas.id,body:schemas.listingReview}),listingController.review);
   router.post('/imports/csv',requireRoles('admin'),validate({body:schemas.csvImport}),importsController.receive);
+  router.get('/imports/sicop/preview',requireRoles('admin'),sicopController.preview);
   router.get('/imports/pending',requireRoles('admin'),validate({query:schemas.pagination}),importsController.pending);
   router.get('/imports/history',requireRoles('admin'),validate({query:schemas.pagination}),importsController.history);
   router.get('/imports/batches/:id',requireRoles('admin'),validate({params:schemas.id}),importsController.batchDetails);

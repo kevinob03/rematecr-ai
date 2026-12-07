@@ -1,4 +1,4 @@
-import { ArrowRight, Building2, CarFront, FileText, Plus, Scale, ShieldCheck, Tag, Check, SearchX, Headset } from 'lucide-react'
+import { ArrowRight, Building2, CarFront, FileText, Plus, Scale, ShieldCheck, Tag, Check, SearchX, Headset, MapPin, Mail, Phone, MessageCircle, Images, ClipboardCheck } from 'lucide-react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { useRemote } from '../api/useRemote.js'
 import { useComparison } from '../app/comparison.jsx'
@@ -34,7 +34,7 @@ function AddToCompare({ asset, large = false }) {
 function AssetRow({ asset }) {
   return <article className="asset-row">
     <Link className="asset-row-link" to={'/bienes/' + encodeURIComponent(asset.id)}>
-      <AssetIcon category={asset.category} />
+      {asset.coverImage ? <img className="asset-row-image" src={asset.coverImage} alt={asset.images?.[0]?.alt || ''} loading="lazy" width="112" height="84" /> : <AssetIcon category={asset.category} />}
       <div className="asset-main"><span className="eyebrow">{CATEGORY[asset.category] || 'Bien'}</span><h3>{asset.title}</h3></div>
       <div className="asset-price"><span>Precio publicado</span><strong>{money(asset.price)}</strong></div>
       <ArrowRight size={18} className="asset-arrow" aria-hidden="true" />
@@ -58,7 +58,7 @@ function EstimatePanel({ items }) {
 function CatalogSource() {
   return <section className="card source-card">
     <div className="panel-heading"><span className="panel-icon"><ShieldCheck size={20} aria-hidden="true" /></span><h2>Procedencia</h2></div>
-    <p>Los bienes y montos de este catálogo corresponden a casos ficticios de la propuesta de RemateCR AI.</p>
+    <p>Este catálogo permite explorar propiedades y vehículos de muestra. Las publicaciones nuevas pasan por revisión antes de aparecer aquí.</p>
   </section>
 }
 
@@ -94,6 +94,7 @@ export function CatalogPage() {
         <SourceStatus />
         <h1>Catálogo de bienes</h1>
         <p>Explorá vehículos e inmuebles y compará su costo estimado antes de tomar una decisión.</p>
+        <Link className="button secondary catalog-submit-link" to="/publicar"><Plus size={16} aria-hidden="true" /> Publicar un bien</Link>
       </div>
       <div className="hero-visual">
         <img src="/images/auction-garage.webp" alt="" width="900" height="400" />
@@ -161,16 +162,21 @@ export function AssetPage() {
   const asset = remote.data.asset
   const sourceState = { demo: 'Demostración', verified: 'Fuente verificada', unverified: 'Fuente por verificar' }[asset.sourceStatus]
   const followUp = '/seguimiento/nuevo/' + encodeURIComponent(asset.id)
+  const details = asset.details || {}
+  const location = details.location
+  const demo = asset.sourceStatus === 'demo' || details.fictitious === true
   return <>
     <BackLink />
-    <PageHeading title={asset.title} action={<SourceStatus />}>{CATEGORY[asset.category] || 'Bien'} del catálogo</PageHeading>
+    <PageHeading title={asset.title} action={<SourceStatus status={asset.sourceStatus} />}>{CATEGORY[asset.category] || 'Bien'} del catálogo</PageHeading>
     <div className="split detail-split">
       <div className="stack">
         <section className="card detail-card">
-          <div className="detail-art"><AssetIcon category={asset.category} large /><span>Sin fotografía de referencia</span></div>
+          <PhotoGallery images={asset.images || []} title={asset.title} category={asset.category} />
           {user?.role === 'buyer' && <FavoriteButton key={asset.id} assetId={asset.id} />}
-          <div className="section-heading"><h2>Información del bien</h2></div>
-          {asset.summary ? <p>{asset.summary}</p> : null}
+          {demo && <p className="demo-disclosure"><ShieldCheck size={16} aria-hidden="true" /> Catálogo de demostración: algunos datos e imágenes son de muestra.</p>}
+          <section className="detail-section"><div className="section-heading"><h2>Descripción</h2></div>{asset.summary ? <p className="detail-description">{asset.summary}</p> : null}</section>
+          <AssetSpecifications asset={asset} details={details} />
+          {location ? <section className="detail-section"><div className="panel-heading"><span className="panel-icon"><MapPin size={19} aria-hidden="true" /></span><h2>Ubicación</h2></div><p>{[location.district,location.canton,location.province].filter(Boolean).join(', ')}</p><small>Se muestra una ubicación general; no se publica una dirección exacta.</small></section> : null}
           <div className="detail-tags"><span><Tag size={16} aria-hidden="true" /> {CATEGORY[asset.category] || 'Bien'}</span><span><FileText size={16} aria-hidden="true" /> {sourceState || 'Estado sin confirmar'}</span></div>
           <div className="action-group"><AddToCompare asset={asset} large />{ids.length ? <Link className="button secondary" to="/comparar">Abrir comparador <ArrowRight size={17} aria-hidden="true" /></Link> : null}</div>
         </section>
@@ -181,6 +187,13 @@ export function AssetPage() {
         </section>
       </div>
       <aside className="stack" aria-label="Costos y seguimiento">
+        <section className="card detail-price-card">
+          {details.discountPercent !== undefined ? <span className="discount-badge">{details.discountPercent}% descuento{demo?' · demostración':''}</span> : null}
+          <span className="eyebrow">Precio publicado</span><strong className="detail-main-price">{money(asset.price)}</strong>
+          {details.appraisedValue ? <div className="detail-appraisal"><span>Valor de avalúo</span><strong>{money(details.appraisedValue)}</strong></div> : null}
+          {details.folioReference ? <div className="detail-folio"><FileText size={15} aria-hidden="true" /> Código de publicación: {details.folioReference}</div> : null}
+        </section>
+        {asset.contactName ? <ContactPanel asset={asset} demo={demo} /> : null}
         {user?.role === 'buyer' && <ScorePanel key={asset.id} assetId={asset.id} />}
         <PriceHistory key={asset.id} assetId={asset.id} />
         <section className="card total-card">
@@ -200,4 +213,71 @@ export function AssetPage() {
       </aside>
     </div>
   </>
+}
+
+const propertyTypeLabel = {house:'Casa',apartment:'Apartamento',land:'Lote',commercial:'Comercial',farm:'Finca',other:'Otro'}
+const conditionLabel = {new:'Nuevo',excellent:'Excelente',good:'Bueno',fair:'Regular',needs_repairs:'Requiere reparaciones',project:'Proyecto'}
+const fuelLabel = {gasoline:'Gasolina',diesel:'Diésel',hybrid:'Híbrido',electric:'Eléctrico',lpg:'Gas LP',other:'Otro'}
+const transmissionLabel = {manual:'Manual',automatic:'Automática',cvt:'CVT',other:'Otra'}
+const bodyTypeLabel = {sedan:'Sedán',hatchback:'Hatchback',suv:'SUV',pickup:'Pick-up',van:'Van',truck:'Camión',motorcycle:'Motocicleta',other:'Otro'}
+const reportStatusLabel = {reported_good:'Reportado: bueno',reported_fair:'Reportado: regular',reported_poor:'Reportado: con problemas',not_reported:'No informado',documented:'Registros reportados',partial:'Registros parciales',none_reported:'No se reportaron registros',seller_reports_none:'El vendedor indica que no hubo accidentes',seller_reports_accident:'El vendedor reporta accidentes',seller_reports_current:'El vendedor indica que está vigente',seller_reports_expired:'El vendedor indica que está vencida'}
+
+function PhotoGallery({ images, title, category }) {
+  const [active, setActive] = useState(0)
+  if (!images.length) return <div className="detail-art"><AssetIcon category={category} large /><span>Ficha de demostración sin fotografías</span></div>
+  const selected = images[Math.min(active, images.length - 1)]
+  return <div className="photo-gallery">
+    <figure className="photo-main"><img src={selected.url} alt={selected.alt || title} width="1200" height="800" /><figcaption>{selected.alt || title}</figcaption></figure>
+    {images.length > 1 ? <div className="photo-thumbnails" role="group" aria-label="Fotografías de la publicación">
+      {images.map((image,index) => <button type="button" key={image.url} className={index===active?'photo-thumb is-active':'photo-thumb'} onClick={()=>setActive(index)} aria-pressed={index===active} aria-label={`Mostrar fotografía ${index+1}`}>
+        <img src={image.url} alt="" loading="lazy" width="160" height="110" />
+      </button>)}
+    </div> : null}
+    <span className="photo-count"><Images size={15} aria-hidden="true" /> {images.length} {images.length===1?'fotografía':'fotografías'}</span>
+  </div>
+}
+
+function AssetSpecifications({ asset, details }) {
+  const property = asset.category === 'property'
+  const values = property ? [
+    ['Tipo de inmueble',propertyTypeLabel[details.propertyType]],
+    ['Habitaciones',details.bedrooms],['Baños',details.bathrooms],['Estacionamientos',details.parking],
+    ['Área del terreno',details.landAreaM2 ? `${details.landAreaM2} m²` : null],
+    ['Área de construcción',details.constructionAreaM2 ? `${details.constructionAreaM2} m²` : null],
+    ['Estado',conditionLabel[details.condition]],
+  ] : [
+    ['Marca',details.make],['Modelo',details.model],['Año',details.year],
+    ['Kilometraje',details.mileageKm !== undefined ? `${Number(details.mileageKm).toLocaleString('es-CR')} km` : null],
+    ['Combustible',fuelLabel[details.fuel]],['Transmisión',transmissionLabel[details.transmission]],
+    ['Tipo de carrocería',bodyTypeLabel[details.bodyType]],['Color',details.color],['Estado',conditionLabel[details.condition]],
+    ['Cilindrada',details.engineCc ? `${details.engineCc} cc` : null],
+  ]
+  const features = details.features || []
+  const report = details.conditionReport
+  return <section className="detail-section">
+    <div className="panel-heading"><span className="panel-icon"><ClipboardCheck size={19} aria-hidden="true" /></span><h2>Características principales</h2></div>
+    <dl className="spec-grid">{values.filter(([,value])=>value!==undefined&&value!==null&&value!=='').map(([label,value])=><div className="spec-item" key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+    {features.length ? <><h3 className="feature-title">Detalles y equipamiento</h3><ul className="feature-list">{features.map(feature=><li key={feature}>{feature}</li>)}</ul></> : null}
+    {!property&&report?<div className="condition-report"><h3>Condición reportada</h3><p>Información de muestra declarada para el anuncio; no equivale a una inspección mecánica.</p><dl>{[['Motor',report.engine],['Transmisión',report.transmission],['Frenos',report.brakes],['Llantas',report.tires],['Mantenimiento',report.maintenance],['Accidentes',report.accidentHistory],['Inspección técnica',report.inspection],['Defectos',report.knownIssues]].map(([label,value])=><div key={label}><dt>{label}</dt><dd>{reportStatusLabel[value]||value}</dd></div>)}</dl><p>{report.notes}</p></div>:null}
+  </section>
+}
+
+function ContactPanel({ asset, demo }) {
+  const phone = asset.contactPhone || ''
+  const digits = phone.replace(/\D/g,'')
+  const safePhone = !demo && digits.length >= 8 && !digits.endsWith('0000')
+  const normalized = digits.length === 8 ? `506${digits}` : digits
+  const phoneHref = safePhone ? `tel:+${normalized}` : undefined
+  const whatsappHref = safePhone ? `https://wa.me/${normalized}` : undefined
+  const emailHref = !demo && asset.contactEmail?.endsWith('.invalid') === false ? `mailto:${asset.contactEmail}` : undefined
+  return <section className="card contact-card">
+    <div className="panel-heading"><span className="panel-icon"><Headset size={19} aria-hidden="true" /></span><h2>Contacto</h2></div>
+    <strong>{asset.contactName}</strong>
+    {asset.contactPhone ? <p><Phone size={15} aria-hidden="true" /> {asset.contactPhone} <span className="contact-preference">· {asset.contactMethod==='whatsapp'?'WhatsApp':'Llamada'}</span></p> : null}
+    {asset.contactEmail ? <p><Mail size={15} aria-hidden="true" /> {asset.contactEmail}</p> : null}
+    {safePhone ? <a className="button secondary contact-action" href={asset.contactMethod==='whatsapp'?whatsappHref:phoneHref} target={asset.contactMethod==='whatsapp'?'_blank':undefined} rel={asset.contactMethod==='whatsapp'?'noreferrer':undefined}>
+      {asset.contactMethod==='whatsapp'?<MessageCircle size={16} aria-hidden="true"/>:<Phone size={16} aria-hidden="true"/>}{asset.contactMethod==='whatsapp'?'Contactar por WhatsApp':'Llamar al vendedor'}
+    </a> : <small className="demo-contact-note">Contacto de muestra; los canales no están habilitados.</small>}
+    {emailHref ? <a className="contact-email-link" href={emailHref}>Enviar correo</a> : null}
+  </section>
 }

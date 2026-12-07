@@ -21,8 +21,12 @@ import { createSimulator } from './services/simulations.js';
 import { createImportsModel } from './models/imports.js';
 import { createImportService } from './services/imports.js';
 import { createWorkflowRouter } from './routes/workflows.js';
+import { createListingSubmissionModel } from './models/listing-submissions.js';
+import { createListingSubmissionService } from './services/listing-submissions.js';
+import { createListingImageStorage } from './services/listing-images.js';
+import { createSicopOpenDataService } from './services/sicop-open-data.js';
 
-export function createApp({ db, config, staticDir, logger = console, configureRoutes, mailer = createAccountMailer(config) }) {
+export function createApp({ db, config, staticDir, listingStorageDir, logger = console, configureRoutes, mailer = createAccountMailer(config) }) {
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', config.trustProxy ?? false);
@@ -40,6 +44,8 @@ export function createApp({ db, config, staticDir, logger = console, configureRo
   const preferenceService = createPreferencesService(createPreferencesModel(db));
   const preferences = createPreferencesController(preferenceService);
   const imports = createImportService(createImportsModel(db));
+  const listingImages = createListingImageStorage(listingStorageDir ?? resolve('.local','listing-images'));
+  const listings = createListingSubmissionService(createListingSubmissionModel(db),listingImages);
   app.use('/api/v1/internal/workflows', createWorkflowRouter({
     token: config.workflowToken,
     preferences,
@@ -50,10 +56,9 @@ export function createApp({ db, config, staticDir, logger = console, configureRo
     '/api/v1',
     requestContext,
     requireAllowedOrigin(config.allowedOrigins ?? []),
-    // The CSV import payload is capped at 500 KB in the import service/schema.
-    express.json({ limit: '600kb' }),
     createApiRouter({
-      db, config, logger, auth, assets, audit, crm, imports, preferences: { ...preferences, service: preferenceService },
+      db, config, logger, auth, assets, audit, crm, imports, listings, preferences: { ...preferences, service: preferenceService },
+      sicopOpenData: createSicopOpenDataService(),
       simulate: createSimulator(assets),
       requireRoles: createRequireRoles(auth),
       configureRoutes,

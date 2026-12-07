@@ -35,8 +35,9 @@ export function Loading({ label = 'Cargando' }) {
   </div>
 }
 
-export function SourceStatus() {
-  return <span className="badge"><span className="status-dot" />Datos de demostración</span>
+export function SourceStatus({ status = 'demo' }) {
+  const label = {demo:'Anuncio de muestra',verified:'Fuente verificada',unverified:'Fuente por verificar'}[status] || 'Fuente sin confirmar'
+  return <span className="badge"><span className="status-dot" />{label}</span>
 }
 
 export function Pagination({ page, nextPage, onChange }) {

@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "node src/server.js",
     "start": "node src/server.js --static",
+    "admin:create": "node scripts/create-first-admin.js",
     "preflight:production": "node scripts/preflight-production.js",
     "test": "node --test"
   },
@@ -20,6 +21,7 @@
     "nodemailer": "^10.6.1",
     "pdfjs-dist": "^6.5.438",
     "pg": "^8.16.0",
+    "yauzl": "3.4.0",
     "zod": "^4.1.0"
   }
 }

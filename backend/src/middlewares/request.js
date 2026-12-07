@@ -38,3 +38,19 @@ export function limitLogin() {
     },
   });
 }
+
+export function limitListingSubmission() {
+  return rateLimit({
+    windowMs: 60 * 60_000,
+    limit: 5,
+    standardHeaders: 'draft-7',
+    legacyHeaders: false,
+    handler(req, res) {
+      res.status(429).json({ error: {
+        code:'LISTING_SUBMISSION_RATE_LIMITED',
+        message:'Alcanzaste el límite de publicaciones por ahora. Intentá más tarde.',
+        requestId:req.requestId,
+      } });
+    },
+  });
+}

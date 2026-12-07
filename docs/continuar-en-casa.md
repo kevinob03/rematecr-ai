@@ -1,55 +1,94 @@
 # Continuar RemateCR AI en casa
 
-Revisado el 2 de diciembre de 2026. Esta guía permite retomar el trabajo desde el estado guardado en GitHub sin exponer claves.
+**Actualizado: 7 de diciembre de 2026**
 
-## Estado guardado
+**Rama:** `main`
 
-- Repositorio: `https://github.com/kevinob03/rematecr-ai`
-- Rama: `main`
-- Usá la punta más reciente de `main`; esta guía se guarda junto con el avance actual.
-- Avance estimado: **75% completado; queda 25%**. Ver [estado del proyecto](estado-del-proyecto.md).
-- El árbol de trabajo estaba limpio al guardar esta guía.
+**Avance estimado:** 84% implementado; 16% pendiente, principalmente validación del catálogo con fuentes y operación manual.
 
-## Arrancar la aplicación
+Esta guía recoge el estado de esta copia del proyecto para continuar en otro equipo. No compartas credenciales por chat ni las agregues a Git.
 
-Desde la carpeta raíz del repositorio:
+## Estado al momento del traspaso
+
+- Supabase `remateCR` está activo. El esquema aplicado incluye 27 tablas públicas con RLS. Se confirmó que la conexión de backend a la base responde correctamente.
+- La base remota tiene cero administradores y cero publicaciones; el inventario local de demostración no se debe tratar como inventario real.
+- El backend incluye una vista previa de datos abiertos mensuales de SICOP. Es una consulta administrativa de solo lectura: no crea ni publica bienes y no descarga fotos.
+- La consulta del archivo de diciembre 2026 encontró un procedimiento mixto de vehículos y microscopios. El monto es del procedimiento, no un precio individual de vehículo. No se encontró un inmueble publicable. Revisá el cartel y cada bien antes de cargar una publicación.
+- La fuente es el conjunto de datos de contratación pública de SICOP. Su disponibilidad pública no confirma por sí sola permiso para republicar imágenes o información de un bien; respetá los términos de la fuente y enlazá a la ficha oficial.
+
+## 1. Traer el proyecto
+
+Si todavía no existe en esta computadora:
+
+```powershell
+git clone https://github.com/kevinob03/rematecr-ai.git
+Set-Location rematecr-ai
+```
+
+Si ya tenés una copia:
+
+```powershell
+git switch main
+git pull origin main
+```
+
+Instalá dependencias desde la raíz del repositorio:
 
 ```powershell
 npm install
+```
+
+Usá Node.js 24 o una versión compatible con la configuración del proyecto.
+
+## 2. Configurar la conexión local a Supabase
+
+Creá `backend/.env` a partir de la plantilla si todavía no existe:
+
+```powershell
+Copy-Item backend/.env.example backend/.env
+```
+
+En el panel de Supabase abrí el proyecto `remateCR` → **Connect** y copiá la URI de **Session pooler** al valor `DATABASE_URL` en `backend/.env`. Conservá `DEMO_DATA=0` para usar la base real. El archivo `.env` está excluido de Git.
+
+Las claves de proveedores de IA son opcionales para iniciar y revisar el catálogo. Si se necesitan, cargá las tuyas localmente en `backend/.env`; no las pegues en el repositorio, en esta guía ni en el chat.
+
+## 3. Iniciar y comprobar la aplicación
+
+Desde la raíz:
+
+```powershell
 npm run dev
 ```
 
-Abrí `http://127.0.0.1:5173`. La API responde en `http://127.0.0.1:4310/api/v1/health`.
-Se requiere Node.js 24 o superior. Si ya había una instancia abierta, detenela con `Ctrl+C` antes de iniciar otra.
+- Frontend: `http://127.0.0.1:5173`
+- Salud del backend: `http://127.0.0.1:4310/api/v1/health`
 
-## Entorno y claves
+La comprobación esperada del backend es `status: ok` y `database: ok`. Si falla la base, revisá `DATABASE_URL`, la contraseña del pooler y que Supabase permita conexiones desde tu red.
 
-- `backend/.env` está excluido de Git. Nunca subas ese archivo ni pegues sus valores en el chat.
-- Si seguís en la misma computadora, conservá el archivo local existente.
-- Si retomás desde otra computadora, copiá `backend/.env.example` a `backend/.env` y recuperá las claves directamente desde las cuentas o el gestor de contraseñas autorizado. `.env` no se descarga desde GitHub.
-- Gemini está configurado como principal, Groq como respaldo y DeepSeek como último respaldo. DeepSeek puede generar cargos; el titular autorizó su uso.
-- No uses información personal en las pruebas. La validación de conectividad envía una consulta sintética.
+## 4. Crear el primer usuario administrador
 
-## Próxima sesión: orden de trabajo
+La base remota aún no tiene una cuenta administrativa. Una vez configurado el `.env`, ejecutá desde la raíz:
 
-1. Ingresá con el botón **Entrar como Administrador** en el acceso rápido local.
-2. Abrí **Integraciones** y usá **Probar conexión de IA**. El panel debe indicar qué proveedor respondió.
-3. Cerrá sesión y entrá como **Comprador**. Abrí **Comparar** y ejecutá **Explicar la comparación** para validar AG-07.
-4. Anotá cualquier error en `docs/tareas-manuales.md`, sin incluir claves, tokens ni datos personales.
+```powershell
+npm run admin:create -w @rematecr/backend
+```
 
-## Pendientes que necesitan decisiones o cuentas
+El asistente solicita confirmación de las políticas, nombre, correo y contraseña. Escribí la contraseña directamente en la terminal; no la compartas. Después iniciá sesión en la página con esa cuenta.
 
-- SMTP: elegir un servicio y buzón de pruebas; validar recuperación y aviso de cierre.
-- n8n/WF-02: importar en la instancia que se vaya a usar y guardar el token como credencial, nunca dentro del workflow.
-- WF-01: elegir y autorizar una fuente de bienes antes de conectarla.
-- WF-03: elegir repositorio documental y frecuencia de sincronización.
-- AG-04: definir imágenes autorizadas y atributos visibles que se analizarán.
-- Staging/producción: elegir proveedor, dominio, PostgreSQL, HTTPS y gestión de secretos; después ejecutar la revisión final de seguridad y aceptación.
+## 5. Consultar candidatos de SICOP
 
-## Archivos para orientarse
+Entrá como administrador a **Importaciones** y usá la vista previa de remates abiertos. Revisá manualmente el procedimiento y su cartel en SICOP. La vista previa no autoriza a publicar automáticamente: verificá descripción individual, precio, condición, ubicación, vigencia y derechos de uso de cada foto. Si es un lote mixto y no hay datos por unidad, no lo presentes como un vehículo individual.
 
-- [`docs/estado-del-proyecto.md`](estado-del-proyecto.md): avance, seguridad implementada y pendientes.
-- [`docs/tareas-manuales.md`](tareas-manuales.md): lista breve de gestiones que requieren tu intervención.
-- [`docs/guia-manual-por-fases.md`](guia-manual-por-fases.md): recorrido detallado por fases.
-- [`docs/descripcion-del-sitio.md`](descripcion-del-sitio.md): funciones actuales y límites de la demostración.
+Enlaces oficiales:
 
+- Datos abiertos y descargas: <https://www.observatoriocomprapublica.go.cr/descargas-sicop/>
+- Consulta de procedimientos SICOP: <https://www.sicop.go.cr/app/module/bid/public/tenders>
+
+## Trabajo pendiente
+
+1. Verificar cada candidato contra el cartel y determinar si existe permiso y base suficiente para publicar cada bien por separado.
+2. Incorporar fichas reales solo con precio, detalles y fotografías verificables y con uso permitido; guardar el enlace a la fuente.
+3. Revisar las políticas de retención, privacidad y moderación del catálogo antes de una demostración pública.
+4. Completar validación integral y documentar el flujo manual de revisión y publicación.
+
+Para el estado detallado y las tareas manuales, consultá [estado del proyecto](estado-del-proyecto.md), [tareas manuales](tareas-manuales.md) y [fuentes del catálogo](catalogo-fuentes-y-reutilizacion.md).

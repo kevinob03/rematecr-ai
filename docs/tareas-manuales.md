@@ -1,6 +1,30 @@
 # Tareas manuales de Kevin
 
-Revisión del 2 de diciembre de 2026. Usá esta lista al preparar las pruebas con servicios reales. El desarrollo y las pruebas locales pueden continuar mientras estos puntos estén pendientes.
+Revisión del 7 de diciembre de 2026. Usá esta lista al preparar las pruebas con servicios reales. El desarrollo y las pruebas locales pueden continuar mientras estos puntos estén pendientes.
+
+## Prioridad de hoy: Supabase y primer origen de datos
+
+- [x] Elegir un proyecto Supabase dedicado `remateCR` (`hyhskwbqwmapyeeottzg`), activo en `us-east-2`.
+- [x] Aplicar el esquema sin los anuncios de demostración: 27 tablas, todas con RLS, Data API sin permisos para los roles públicos y 0 fichas en `assets`.
+- [x] Configurar `DATABASE_URL` en `backend/.env` con **Connect → Session pooler** del dashboard de `remateCR`. No pegues la URI ni la contraseña en el chat, capturas o Git.
+- [x] Establecer `DEMO_DATA=0` en `backend/.env`; se conservaron las demás claves locales.
+- [x] Arrancar el backend y revisar salud: inicio muestra PostgreSQL y demostración desactivada; `/api/v1/health` responde `status: ok`, `database: ok`.
+- [ ] Mantener el plan Free si no querés pagar; Supabase puede pausar proyectos Free sin actividad durante siete días.
+- [ ] Solicitar al BN autorización escrita que indique si RemateCR puede automatizar la consulta, almacenar los campos, mostrarlos públicamente y reutilizar sus fotografías, y con qué frecuencia. La autorización verbal reportada no se ha documentado como permiso para cada uno de esos usos.
+- [ ] Si el BN no responde hoy, escoger una alternativa: ingresar manualmente edictos públicos del Poder Judicial con enlace de origen y minimización de datos personales, o usar el formulario de publicaciones de RemateCR con permiso directo del propietario.
+- [x] Implementar consulta administrativa de archivos abiertos mensuales SICOP para localizar remates vigentes; la consulta es de solo lectura y no publica.
+- [ ] La base remota no tiene cuentas administradoras. Desde la raíz del proyecto, ejecutar `npm run admin:create -w @rematecr/backend` en una terminal interactiva; el comando crea la primera cuenta admin únicamente si no existe otra y pide aceptar las políticas. La contraseña se ingresa sin mostrarla y no se comparte por chat.
+- [ ] Iniciar sesión con esa cuenta, abrir **Importaciones**, escanear SICOP y abrir el número de procedimiento en el portal oficial. Revisar el cartel para confirmar que el bien sea individual, cuál es su precio y estado, las fechas y si sus fotos pueden reutilizarse. No aprobar el lote mixto detectado como una ficha individual.
+
+### Estado de preparación técnica
+
+- [x] Revisar el esquema e historial remotos antes de aplicar cambios.
+- [x] Desplegar migraciones versionadas sin cargar los 24 registros de muestra.
+- [x] Activar RLS en las 27 tablas y quitar acceso de tabla a `anon`/`authenticated`; el backend Express accede con la conexión Postgres privada.
+- [x] Conectar el backend con la URI privada del pooler de sesión y `DEMO_DATA=0`; el endpoint de salud confirmó conexión PostgreSQL.
+- [ ] Ingresar fichas reales solo cuando exista permiso compatible; guardar URL de origen, fecha de consulta y estado de revisión, y dejar cada registro pendiente de aprobación.
+
+El portal de Datos Abiertos de Costa Rica permite reutilizar conjuntos publicados con su licencia, pero la búsqueda comprobada hoy no encontró conjuntos para `remate`, `vehículos`, `propiedades` o `bienes inmuebles`. BN Venta de Bienes sí muestra propiedades y vehículos activos; sus términos dicen que el contenido, incluidas fotos e imágenes, está protegido. Referencias: [migraciones de Supabase](https://supabase.com/docs/guides/deployment/database-migrations), [BN Venta de Bienes](https://ventadebienes.bncr.fi.cr/), [términos de BN](https://s3.amazonaws.com/bnbienes-prod-bucket/bienes_web_downloadable_contents/reglamento_subasta/000/000/001/original/Terminos_generalidades_de_la__venta_y_condiciones_del_sitio_Web_y_App.pdf?1712677024=), [Portal de Datos Abiertos](https://datosabiertos.gob.go.cr/about), [pausa de proyectos Free](https://supabase.com/docs/guides/platform/free-project-pausing).
 
 ## Acceso a los servicios
 
@@ -32,6 +56,16 @@ La revisión de fuentes está en [Fuentes de datos del catálogo](catalogo-fuent
 - [ ] Cambiar la URL del backend si n8n no alcanza `http://127.0.0.1:4310`. Configurar el origen autorizado para hacer POST al webhook protegido de n8n.
 - [ ] Enviar JSON con `eventId`, `sourceName` y `csv`. El CSV debe usar el formato documentado abajo. El lote llegará a **Importaciones** como recibido por n8n y necesitará aprobación humana.
 - [ ] Seleccionar el portal/API que alimentará el webhook y confirmar permiso de recolección y publicación. El workflow entrega el CSV al backend; no incluye un adaptador específico de portal.
+
+## Publicaciones enviadas por vendedores
+
+El formulario y la revisión están implementados para demostración. Los campos necesarios son obligatorios; las propiedades y vehículos requieren entre 2 y 8 fotos. El vendedor autoriza la publicación de las fotos y de su contacto. Ningún envío aparece en el catálogo hasta que un administrador lo aprueba.
+
+- [ ] Antes de invitar vendedores reales, revisar y aprobar los textos de términos, privacidad, autorización de imágenes y publicación del teléfono/correo.
+- [ ] Definir cuánto tiempo se conservarán envíos rechazados y datos de contacto; implementar la eliminación que corresponda antes de recibir datos reales.
+- [ ] Elegir almacenamiento persistente de objetos para fotos en producción. Ahora se guardan en `.local/listing-images`; no se deben desplegar con almacenamiento efímero ni tratar esa carpeta como respaldo.
+- [ ] Confirmar el proceso para atender solicitudes de corrección o retiro de una ficha aprobada.
+- [ ] Mantener las fichas y contactos de demostración ficticios. No poner números, correos o fotografías de personas reales en los ejemplos.
 
 ## Preparar una importación de bienes
 

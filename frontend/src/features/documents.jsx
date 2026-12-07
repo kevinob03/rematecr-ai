@@ -14,6 +14,8 @@ export function ImportReview(){
   const [busy,setBusy]=useState(false)
   const [message,setMessage]=useState('')
   const [error,setError]=useState('')
+  const [sicopBusy,setSicopBusy]=useState(false)
+  const [sicopPreview,setSicopPreview]=useState(null)
   const pending=useRemote('/imports/pending?page='+page)
   const history=useRemote('/imports/history?page='+historyPage)
   const batchDetails=useRemote(openBatch?'/imports/batches/'+openBatch:null)
@@ -33,6 +35,12 @@ export function ImportReview(){
     }catch(problem){setError(problem.message)}
     finally{setBusy(false)}
   }
+  async function scanSicop(){
+    setSicopBusy(true);setError('');setMessage('');setSicopPreview(null)
+    try{setSicopPreview(await api('/imports/sicop/preview'))}
+    catch(problem){setError(problem.message)}
+    finally{setSicopBusy(false)}
+  }
   async function review(id,approve){
     const reason=reasonByRow[id]?.trim()||''
     if(!approve&&!reason){setError('Escribí el motivo antes de rechazar la fila.');return}
@@ -46,6 +54,28 @@ export function ImportReview(){
     finally{setBusy(false)}
   }
   return <><PageHeading title="Importación y revisión">El CSV se valida y queda pendiente de aprobación antes de publicarse.</PageHeading>
+    <section className="card form-card stack">
+      <h2>Remates públicos de SICOP</h2>
+      <p>Consulta el archivo mensual de datos abiertos y muestra procedimientos de remate aún vigentes para revisión interna.</p>
+      <small>La consulta no crea anuncios ni descarga fotos. Abrí el cartel en SICOP para confirmar el bien individual, precio, estado, imágenes y condiciones antes de preparar una ficha.</small>
+      <div><button type="button" className="button secondary" disabled={sicopBusy} onClick={scanSicop}>{sicopBusy?'Consultando SICOP…':'Buscar remates abiertos en SICOP'}</button></div>
+      {sicopPreview&&<div className="stack" role="status">
+        <p>{sicopPreview.source} · archivo {sicopPreview.sourceMonth} · escaneado {new Date(sicopPreview.scannedAt).toLocaleString('es-CR')}</p>
+        {sicopPreview.sourceUpdatedAt&&<small>Actualizado por la fuente: {new Date(sicopPreview.sourceUpdatedAt).toLocaleString('es-CR')}</small>}
+        <p>{sicopPreview.notice}</p>
+        {sicopPreview.results.length===0?<p>No aparecieron remates abiertos con fecha futura en el archivo consultado.</p>:sicopPreview.results.map(item=><article className="card form-card stack" key={item.procedureNumber}>
+          <h3>{item.title}</h3>
+          <p>{item.status} · apertura {new Date(item.openingAt).toLocaleString('es-CR')}</p>
+          <p>Procedimiento: <strong>{item.procedureNumber}</strong> · clasificación preliminar: {item.category==='vehicle'?'vehículo':item.category==='property'?'propiedad':item.category==='mixed'?'lote mixto':'por determinar'}</p>
+          {item.procedureEstimate!==null&&<small>Monto estimado del procedimiento: {item.procedureEstimate.toLocaleString('es-CR')} (confirmar moneda y alcance en el cartel; no usar como precio individual).</small>}
+          {item.lineDescriptions.length>0&&<><h4>Descripción publicada en SICOP</h4><ul>{item.lineDescriptions.map((line,index)=><li key={index}>{line}</li>)}</ul></>}
+          <ul>{item.listingBlockers.map((blocker,index)=><li key={index}>{blocker}</li>)}</ul>
+          <a href={item.sourceUrl} target="_blank" rel="noreferrer">Abrir búsqueda pública de SICOP</a>
+          <small>Buscá el número de procedimiento indicado arriba. Este resultado es un candidato informativo, no un anuncio de RemateCR.</small>
+        </article>)}
+        <a href={sicopPreview.sourceUrl} target="_blank" rel="noreferrer">Ver descargas del Observatorio</a>
+      </div>}
+    </section>
     <form className="card form-card stack" onSubmit={submit}>
       <label className="field">Nombre de la fuente<input required maxLength={120} value={sourceName} onChange={e=>setSourceName(e.target.value)}/></label>
       <label className="field">Seleccionar archivo CSV<input type="file" accept=".csv,text/csv" onChange={loadCsv}/></label>

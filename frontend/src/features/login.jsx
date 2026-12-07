@@ -73,7 +73,7 @@ export function LoginPage() {
         <p>El comprador accede a sus comparaciones y solicitudes. El administrador puede revisar las solicitudes y actualizar sus etapas.</p>
         {import.meta.env.DEV && capabilities.data?.demoAccountsEnabled ? <div className="stack demo-access">
           <h3>Acceso rápido de prueba</h3>
-          <p>Usa cuentas ficticias del entorno local de demostración.</p>
+          <p>Usa cuentas de muestra del entorno local de demostración.</p>
           {demoProfiles.map(profile => <button key={profile.email} className="button secondary" type="button" disabled={busy} onClick={() => loginAsDemo(profile.email)}>
             {busy ? 'Ingresando…' : `Entrar como ${profile.label}`}
           </button>)}

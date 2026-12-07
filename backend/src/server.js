@@ -20,7 +20,7 @@ async function main() {
     await initializeDatabase(db, config);
     const app = createApp({ db, config, staticDir, configureRoutes: configureAgentRoutes({
       storageDir: join(repositoryRoot,'.local','documents'),
-    }) });
+    }), listingStorageDir:join(repositoryRoot,'.local','listing-images') });
     const server = await new Promise((resolve, reject) => {
       const listener = app.listen(config.port, config.host, () => resolve(listener));
       listener.once('error', reject);

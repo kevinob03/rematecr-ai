@@ -1,19 +1,19 @@
 # Estado y checklist de RemateCR AI
 
-Revisado el 3 de diciembre de 2026. Las casillas marcadas describen funciones que ya están en el repositorio y en la demostración local. No implican que se hayan aceptado para producción ni que se hayan validado con servicios externos.
+Revisado el 7 de diciembre de 2026. Las casillas marcadas describen funciones que ya están en el repositorio y en la demostración local. No implican que se hayan aceptado para producción ni que se hayan validado con servicios externos.
 
 ## Avance estimado
 
-**Aproximadamente 76% completado; queda 24%.** Es una estimación por hitos ponderados, no un conteo de archivos o tareas. Considera anteproyecto y diseño (20%), aplicación principal (45%), gobernanza y seguridad (15%), integraciones y datos (10%), y validación y despliegue (10%).
+**Aproximadamente 84% completado; queda 16%.** Es una estimación por hitos ponderados, no un conteo de archivos o tareas. Considera anteproyecto y diseño (20%), aplicación principal (45%), gobernanza y seguridad (15%), integraciones y datos (10%), y validación y despliegue (10%). La conexión del backend al proyecto remoto y el uso de fuentes autorizadas siguen pendientes.
 
 | Hito | Peso | Avance estimado | Aporte al total |
 | --- | ---: | ---: | ---: |
 | Anteproyecto y diseño | 20% | 100% | 20% |
-| Aplicación full stack | 45% | 87% | 39.15% |
+| Aplicación full stack | 45% | 94% | 42.3% |
 | Gobernanza y seguridad | 15% | 75% | 11.25% |
-| Integraciones, automatizaciones y datos | 10% | 45% | 4.5% |
-| Validación y despliegue | 10% | 15% | 1.5% |
-| **Total aproximado** | **100%** |  | **76.4%** |
+| Integraciones, automatizaciones y datos | 10% | 70% | 7% |
+| Validación y despliegue | 10% | 30% | 3% |
+| **Total aproximado** | **100%** |  | **83.55%** |
 
 Los porcentajes se redondean al reportarlos. Subirán cuando se completen o validen hitos; configurar proveedores, autorizar fuentes y decidir políticas sigue pendiente aunque el código local esté implementado.
 
@@ -31,6 +31,17 @@ Los porcentajes se redondean al reportarlos. Subirán cuando se completen o vali
 
 - [x] Proyecto full stack con frontend React, API Express por capas, base SQL, migraciones y datos ficticios.
 - [x] Catálogo de bienes, filtros, fichas con procedencia y estado vacío para categorías sin datos autorizados.
+- [x] Fichas de propiedad y vehículo con características, descripción, ubicación general, contacto y galería accesible de fotos.
+- [x] Formulario público de envío de publicaciones con campos obligatorios por categoría, 2–8 fotos WebP, autorización para imágenes y aviso de exposición del contacto. Las solicitudes quedan pendientes de revisión.
+- [x] Cola administrativa para aprobar o rechazar publicaciones; solo al aprobar se crea una ficha visible. Rechazar requiere motivo y elimina las fotos almacenadas de esa solicitud.
+- [x] Catálogo de muestra con 12 propiedades y 12 vehículos ficticios, descripciones detalladas, atributos específicos por categoría e informes declarativos de condición para vehículos. Los datos y fotos no representan bienes reales ni inspecciones verificadas.
+- [x] Galerías de al menos dos imágenes para cada una de las 24 fichas, servidas desde `frontend/public/images/demo/`. Hay 36 archivos ilustrativos: las portadas son únicas por ficha y algunas vistas interiores secundarias se reutilizan entre anuncios similares; sus textos alternativos indican que son generadas y de demostración.
+- [x] No se copiaron bienes ni fotos de BN.
+- [x] Proyecto remoto Supabase `remateCR` (`hyhskwbqwmapyeeottzg`) creado y activo en `us-east-2`; esquema PostgreSQL desplegado, 27 tablas con RLS, Data API sin permisos de tabla para `anon`/`authenticated` y cero anuncios remotos de muestra.
+- [x] Migraciones remotas registradas: baseline con las 22 migraciones existentes y ajuste de `search_path` de la función de precios. Security Advisor ya no reporta funciones con `search_path` mutable; quedan 27 avisos informativos de RLS sin políticas, deliberados porque el acceso es únicamente por Express/Postgres.
+- [x] Primera fuente pública implementada como consulta de solo lectura a los archivos mensuales SICOP: la vista administrativa muestra remates abiertos y sus referencias oficiales; no crea publicaciones ni descarga fotos. En el archivo de diciembre solo apareció un lote mixto de vehículos y microscopios, sin fichas individuales listas para publicar.
+- [ ] La base remota todavía no tiene cuenta administradora. Se agregó un comando de bootstrap de un solo uso que crea la primera cuenta solo si no existe otra; hay que ejecutarlo desde una terminal interactiva.
+- [x] Backend conectado al Supabase remoto desde `backend/.env`; arranca con `SQL: postgresql`, `DEMO_DATA=0` y la comprobación `/api/v1/health` devuelve `status: ok`, `database: ok`. La URI y la contraseña permanecen locales.
 - [x] Autenticación, roles, aceptación de políticas, recuperación de cuenta y gestión de sesiones.
 - [x] Simulador y comparación de costos; favoritos y preferencias del comprador.
 - [x] CRM de seguimiento con etapas y auditoría agregada. La baja aprobada elimina datos individuales y conserva únicamente estadísticas anónimas.
@@ -54,6 +65,7 @@ Estas medidas están implementadas en la demostración local. Su presencia en el
 - [x] Restablecimiento de contraseña con token aleatorio de un solo uso almacenado como digest y vencimiento; revocación de sesiones después del cambio.
 - [x] Endpoint interno de n8n deshabilitado si falta el token; comparación de credenciales en tiempo constante.
 - [x] PDFs almacenados fuera del frontend, dentro de `.local/`, con permisos restrictivos; nombre sanitizado, tamaño y tipo verificados, y citas de IA comprobadas contra el texto original.
+- [x] Las fotos de publicaciones nuevas se reducen en el navegador, se validan como WebP y tienen límites de peso y cantidad; solo las asociadas a bienes aprobados se sirven públicamente. El endpoint de envío tiene límite de solicitudes.
 - [x] La configuración rechaza arranque de producción sin PostgreSQL, secreto JWT de al menos 32 bytes, datos demo desactivados y orígenes HTTPS explícitos.
 - [x] `.gitignore` excluye archivos `.env`, la base local y dependencias; solo se publica `.env.example` sin secretos.
 - [x] Comando `npm run preflight:production` que revisa la configuración requerida y avisa sobre integraciones faltantes sin imprimir secretos ni conectarse a servicios.
@@ -72,6 +84,8 @@ Estas medidas están implementadas en la demostración local. Su presencia en el
 ## Pendiente de implementación en el repositorio
 
 El análisis de fuentes está en [Fuentes de datos del catálogo](catalogo-fuentes-y-reutilizacion.md). A 3 de diciembre de 2026, no hay inventario real conectado: los bienes visibles siguen siendo demostrativos. BN autorizó verbalmente el uso según informó Kevin, pero los términos publicados piden autorización escrita para reutilizar contenido; no se ha hecho scraping ni se han copiado fichas/fotos. El Boletín Judicial es candidato para remates judiciales, pero Nexus.PJ no expone una API pública documentada que haya podido validar desde este entorno; no se marca una conexión automática como completada.
+
+El catálogo ya admite envíos de vendedores y revisión administrativa, pero no hay publicaciones reales recibidas. Las fichas de ejemplo y sus fotos son ficticias. Las fotos cargadas se almacenan localmente en `.local/listing-images`; antes de producción falta un almacenamiento de objetos persistente, textos finales de consentimiento/privacidad y una política de conservación y eliminación.
 
 - [ ] **WF-01: ingesta automática desde una fuente autorizada.** Endpoint y workflow n8n genérico implementados para recibir CSV autenticados y enviarlos a revisión; falta importar/configurar n8n, conectar el origen elegido y autorizar su uso y publicación.
 - [ ] **WF-03: indexación documental automatizada con n8n.** La aplicación ya consulta documentos aprobados; falta acordar el repositorio documental y automatizar la entrada.
