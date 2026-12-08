@@ -8,7 +8,7 @@ import { configureAgentRoutes } from './routes/agents.js';
 async function main() {
   loadEnvironment();
   const config = readConfig();
-  const staticDir = process.argv.includes('--static') ? join(repositoryRoot, 'frontend', 'dist') : undefined;
+  const staticDir = process.argv.includes('--static') ? join(repositoryRoot, '..', 'frontend', 'dist') : undefined;
   if (staticDir) {
     await access(join(staticDir, 'index.html')).catch(() => {
       throw new Error('Ejecutá npm run build antes de npm start.');

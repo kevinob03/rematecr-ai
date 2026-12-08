@@ -10,7 +10,7 @@ Revisado el 7 de diciembre de 2026. Este documento separa el catálogo de demost
 - Las fotos de ejemplo son imágenes generadas para RemateCR AI y se identifican como ficticias. Las fotos cargadas se optimizan a WebP y se guardan en `.local/listing-images`, fuera del frontend.
 - No se han recibido publicaciones reales de vendedores ni se han cargado registros reales del Banco Nacional o del Poder Judicial. El almacenamiento de fotos aún es local, no apto para producción con disco efímero.
 - No se han publicado anuncios reales en el catálogo.
-- Kevin informa que un encargado del BN autorizó verbalmente el uso de sus datos. Los términos publicados de BN Venta de Bienes requieren autorización expresa y por escrito para otros usos; por eso no se implementará ni activará extracción o republicación de sus fichas y fotos con base solo en esa conversación.
+- Kevin informa que un encargado del BN autorizó verbalmente el uso de sus datos. Los términos publicados de BN Venta de Bienes requieren autorización expresa y por escrito para otros usos. Para el trabajo académico, sin publicación pública, se implementó una integración acotada: lee los listados de propiedades y vehículos y guarda localmente solo la foto principal de cada bien seleccionado, sin datos de contacto; todo queda pendiente de revisión administrativa antes de entrar al catálogo. No debe usarse para republicar el catálogo del BN fuera de ese alcance.
 
 ## Opciones ordenadas
 
@@ -34,6 +34,8 @@ Revisado el 7 de diciembre de 2026. Este documento separa el catálogo de demost
 El Observatorio de Compra Pública ofrece archivos mensuales ZIP con CSV de SICOP y los actualiza diariamente. Se implementó en **Importaciones** una consulta administrativa de solo lectura que filtra remates abiertos, muestra el número de procedimiento, estado, apertura y líneas publicadas, y enlaza a la búsqueda oficial en SICOP. Mantiene los resultados en memoria por 30 minutos; no crea anuncios ni descarga fotos.
 
 La comprobación del archivo de diciembre de 2026 encontró un remate abierto de un lote mixto de vehículos y microscopios. No encontró una ficha de propiedad apta para el catálogo. El monto del cartel corresponde al procedimiento y no se toma como precio individual del vehículo. Por eso el resultado aparece como referencia pendiente de revisión, no como anuncio. Los carteles deben confirmar el bien individual, precio, condición, vigencia e imágenes antes de preparar publicaciones.
+
+El servicio `bn-venta-bienes` consulta los listados públicos de BN Venta de Bienes (propiedades y vehículos), normaliza título, código, categoría, precio entero en colones, ubicación, descuento y enlace a la ficha, y los deja seleccionables desde Importaciones. Al importar genera el mismo CSV de staging que el flujo existente, con caché de 10 minutos, deduplicación por URL y revisión humana por fila. Además descarga la foto principal de cada bien desde los hosts permitidos, la convierte a WebP con `sharp` (máx. ~1280 px y 1,2 MB) y la guarda localmente; la foto solo se publica en el catálogo cuando el administrador aprueba la fila y se elimina si la rechaza. No visita las fichas de detalle ni copia nombres, correos o teléfonos.
 
 El sitio oficial del Boletín Judicial redirige sus consultas a Nexus.PJ; no se integró una API no documentada. Para bienes de instituciones, el archivo abierto de SICOP permite encontrar candidatos, pero la herramienta no replica los detalles ni las imágenes del cartel. La importación CSV existente sigue disponible para datos autorizados y revisión humana.
 

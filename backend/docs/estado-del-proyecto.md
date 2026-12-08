@@ -41,7 +41,7 @@ Los porcentajes se redondean al reportarlos. Subirán cuando se completen o vali
 - [x] Migraciones remotas registradas: baseline con las 22 migraciones existentes y ajuste de `search_path` de la función de precios. Security Advisor ya no reporta funciones con `search_path` mutable; quedan 27 avisos informativos de RLS sin políticas, deliberados porque el acceso es únicamente por Express/Postgres.
 - [x] Primera fuente pública implementada como consulta de solo lectura a los archivos mensuales SICOP: la vista administrativa muestra remates abiertos y sus referencias oficiales; no crea publicaciones ni descarga fotos. En el archivo de diciembre solo apareció un lote mixto de vehículos y microscopios, sin fichas individuales listas para publicar.
 - [ ] La base remota todavía no tiene cuenta administradora. Se agregó un comando de bootstrap de un solo uso que crea la primera cuenta solo si no existe otra; hay que ejecutarlo desde una terminal interactiva.
-- [x] Backend conectado al Supabase remoto desde `backend/.env`; arranca con `SQL: postgresql`, `DEMO_DATA=0` y la comprobación `/api/v1/health` devuelve `status: ok`, `database: ok`. La URI y la contraseña permanecen locales.
+- [x] Backend conectado al Supabase remoto desde `.env`; arranca con `SQL: postgresql`, `DEMO_DATA=0` y la comprobación `/api/v1/health` devuelve `status: ok`, `database: ok`. La URI y la contraseña permanecen locales.
 - [x] Autenticación, roles, aceptación de políticas, recuperación de cuenta y gestión de sesiones.
 - [x] Simulador y comparación de costos; favoritos y preferencias del comprador.
 - [x] CRM de seguimiento con etapas y auditoría agregada. La baja aprobada elimina datos individuales y conserva únicamente estadísticas anónimas.
@@ -49,7 +49,7 @@ Los porcentajes se redondean al reportarlos. Subirán cuando se completen o vali
 - [x] Revisión de PDFs autorizados y consultas sobre páginas aprobadas, sujetas a proveedor de IA. Los rechazos requieren motivo y quedan en el historial administrativo.
 - [x] AG-01, AG-02, AG-03 y AG-05–AG-08 integrados en la aplicación. AG-05 mantiene sus pesos como propuesta y responde «No evaluable» cuando no hay evidencia suficiente.
 - [x] Exportación del workflow WF-02 en `n8n/workflows/WF-02_Alertas.json`.
-- [x] Anteproyecto, documentos técnicos, manual de tareas y material visual en `output/`.
+- [x] Anteproyecto, documentos técnicos, manual de tareas y material visual en `frontend/design/`.
 
 ## Seguridad implementada en el código
 
@@ -96,7 +96,7 @@ El catálogo ya admite envíos de vendedores y revisión administrativa, pero no
 
 - [ ] Crear clave Groq en plan Free, dejar facturación desactivada y comprobar el fallback con datos ficticios; nunca pegar la clave en Git o en el chat.
 
-- [ ] Configurar un proveedor de IA y validar los agentes con una cuenta de prueba. Ver variables en [`backend/.env.example`](../backend/.env.example).
+- [ ] Configurar un proveedor de IA y validar los agentes con una cuenta de prueba. Ver variables en [`.env.example`](../.env.example).
 - [ ] Configurar SMTP y comprobar recuperación de contraseña y correo de cierre con un buzón de prueba.
 - [ ] Importar y configurar WF-02 en la instancia final de n8n; crear la credencial secreta y confirmar que la URL del backend sea alcanzable.
 - [ ] Elegir y autorizar la fuente de datos de WF-01 y aportar un CSV de prueba o acceso API permitido.

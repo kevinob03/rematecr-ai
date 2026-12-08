@@ -14,7 +14,32 @@ export function createListingImageStorage(storageDir) {
     })));
   }
 
+  async function writeBuffers(buffers) {
+    await mkdir(storageDir, { recursive: true, mode: 0o700 });
+    const imageIds = [];
+    try {
+      for (const buffer of buffers) {
+        const id = randomUUID();
+        await writeFile(join(storageDir, `${id}.webp`), buffer, { flag: 'wx', mode: 0o600 });
+        imageIds.push(id);
+      }
+      return imageIds;
+    } catch (error) {
+      await remove(imageIds);
+      throw error;
+    }
+  }
+
   return {
+    async saveBuffers(buffers) {
+      const valid = Array.isArray(buffers) ? buffers : [];
+      for (const buffer of valid) {
+        if (!Buffer.isBuffer(buffer) || buffer.length < 12 || buffer.length > 1_200_000 || !webpSignature(buffer)) {
+          throw new AppError(422, 'LISTING_IMAGE_INVALID', 'Cada fotografía debe ser WebP y pesar menos de 1,2 MB.');
+        }
+      }
+      return writeBuffers(valid);
+    },
     async saveDataUrls(dataUrls) {
       const buffers = dataUrls.map(value => {
         const match = /^data:image\/webp;base64,([A-Za-z0-9+/]+={0,2})$/.exec(value);
@@ -26,19 +51,7 @@ export function createListingImageStorage(storageDir) {
         return buffer;
       });
 
-      await mkdir(storageDir, { recursive: true, mode: 0o700 });
-      const imageIds = [];
-      try {
-        for (const buffer of buffers) {
-          const id = randomUUID();
-          await writeFile(join(storageDir, `${id}.webp`), buffer, { flag: 'wx', mode: 0o600 });
-          imageIds.push(id);
-        }
-        return imageIds;
-      } catch (error) {
-        await remove(imageIds);
-        throw error;
-      }
+      return writeBuffers(buffers);
     },
     remove,
     async read(imageId) {

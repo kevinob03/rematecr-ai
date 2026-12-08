@@ -88,10 +88,23 @@ export const schemas = {
     reason:z.string().trim().min(1).max(500).optional(),
   }).refine(({action,reason})=>action!=='reject'||Boolean(reason),{message:'Indicá el motivo del rechazo.',path:['reason']}),
   csvImport:z.strictObject({eventId:z.string().regex(/^[a-zA-Z0-9:_-]{1,120}$/),sourceName:z.string().trim().min(1).max(120),csv:z.string().min(1).max(500000)}),
+  bnImport:z.strictObject({
+    urls:z.array(z.string().trim().url().max(2000).refine(value=>value.startsWith('https://ventadebienes.bncr.fi.cr/'),{message:'La URL debe pertenecer a BN Venta de Bienes.'})).max(500).optional(),
+  }).strict(),
+  importImageParams:z.strictObject({rowId:z.string().uuid(),imageId:z.string().uuid()}),
   importReview:z.strictObject({
     approve:z.boolean(),
     reason:z.string().trim().min(1).max(500).optional(),
   }).refine(({approve,reason})=>approve||Boolean(reason),{message:'Indicá el motivo del rechazo.',path:['reason']}),
+  importApproveSelected:z.strictObject({
+    ids:z.array(z.string().uuid()).min(1).max(100).refine(ids=>new Set(ids).size===ids.length),
+  }),
+  importApproveAll:z.strictObject({}),
+  importRejectAll:z.strictObject({reason:z.string().trim().min(1).max(500)}),
+  importPending:z.strictObject({...paging,
+    category:z.enum(['property','vehicle']).optional(),
+    search:z.string().trim().max(120).optional(),
+  }),
   workflowEvent: z.strictObject({ eventId: z.string().regex(/^[a-zA-Z0-9:_-]{1,120}$/) }),
   documentReview: z.strictObject({
     status:z.enum(['approved','rejected']),

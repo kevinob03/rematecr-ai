@@ -11,13 +11,30 @@ const rowSchema=z.object({
   sourceUrl:z.string().url().max(2000).refine(value=>value.startsWith('https://')),
 }).strict();
 
-export function createImportService(model){
+export function createImportService(model,{imageStorage}={}){
   return {
     pending:model.pending,
+    pendingSummary:model.pendingSummary,
     history:model.history,
     batchDetails:model.batchDetails,
-    review:model.review,
-    async receive({eventId,sourceName,actorId,csv}){
+    approveMany:model.approveMany,
+    async rejectAll(reason,actorId){
+      const result=await model.rejectAll(reason,actorId);
+      if(imageStorage&&result.imageIds.length)await imageStorage.remove(result.imageIds);
+      return {...result,imageIds:undefined};
+    },
+    async review(id,actorId,body){
+      const result=await model.review(id,actorId,body);
+      if(result?.status==='rejected'&&imageStorage) await imageStorage.remove(result.imageIds||[]);
+      if(result&&result.status==='rejected') return {...result,imageIds:undefined};
+      return result;
+    },
+    async pendingImage(rowId,imageId){
+      if(!imageStorage||!model.pendingImageExists) return null;
+      if(!await model.pendingImageExists(rowId,imageId)) return null;
+      return imageStorage.read(imageId);
+    },
+    async receive({eventId,sourceName,actorId,csv,imageIdsByRowNumber,detailsByRowNumber}={}){
       if(Buffer.byteLength(csv)>500_000) throw new AppError(413,'CSV_TOO_LARGE','El CSV supera 500 KB.');
       let records;
       let duplicateHeaders=false;
@@ -38,10 +55,29 @@ export function createImportService(model){
       const rows=records.map((row,index)=>{
         const result=rowSchema.safeParse(row);
         if(!result.success) throw new AppError(422,'CSV_ROW_INVALID',`La fila ${index+2} tiene campos inválidos.`);
-        return {...result.data,rowNumber:index+2};
+        const rowNumber=index+2;
+        const supplied=detailsByRowNumber?.[rowNumber]||{};
+        const description=typeof supplied.description==='string'?supplied.description.trim().slice(0,30000):'';
+        const sourceDetails={};
+        for(const key of ['informativeValue','appraisedValue','discountPercent','folioReference']){
+          const value=supplied[key];
+          if(value!==undefined&&value!==null)sourceDetails[key]=value;
+        }
+        const price=sourceDetails.informativeValue===undefined?result.data.price:Math.round(sourceDetails.informativeValue);
+        return {...result.data,price,summary:description||result.data.summary,rowNumber,sourceDetails};
       });
       const payloadHash=createHash('sha256').update(JSON.stringify({sourceName,rows})).digest('hex');
-      return model.stage({eventId,sourceName,actorId,submissionMethod:actorId?'admin':'workflow',payloadHash,rows});
+      let staged;
+      try{
+        staged=await model.stage({eventId,sourceName,actorId,submissionMethod:actorId?'admin':'workflow',payloadHash,rows,imageIdsByRowNumber});
+      }catch(error){
+        const savedImages=Object.values(imageIdsByRowNumber||{}).flat();
+        if(imageStorage&&savedImages.length) await imageStorage.remove(savedImages);
+        throw error;
+      }
+      const stagedImages=Object.values(imageIdsByRowNumber||{}).flat();
+      if(staged.replay&&imageStorage&&stagedImages.length) await imageStorage.remove(stagedImages);
+      return staged;
     },
   };
 }

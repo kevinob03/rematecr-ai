@@ -1,10 +1,10 @@
 import { randomBytes } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
-export const repositoryRoot = fileURLToPath(new URL('../../../', import.meta.url));
+export const repositoryRoot = fileURLToPath(new URL('../../', import.meta.url));
 
 export function loadEnvironment() {
-  for (const url of [new URL('../../.env', import.meta.url), new URL('../../../.env', import.meta.url)]) {
+  for (const url of [new URL('../../.env', import.meta.url)]) {
     try {
       process.loadEnvFile(fileURLToPath(url));
     } catch (error) {

@@ -6,15 +6,15 @@ RemateCR AI sigue el monolito modular del anteproyecto. React consume una API Ex
 
 | Ubicación | Responsabilidad |
 | --- | --- |
-| `backend/src/config` | Leer variables de entorno y configurar la conexión SQL. |
-| `backend/src/models` | Representar entidades y encapsular las consultas y la persistencia en SQL. |
-| `backend/src/controllers` | Recibir la petición validada, llamar al servicio y devolver la respuesta HTTP. |
-| `backend/src/routes` | Declarar endpoints y ordenar sus middlewares y controladores. |
-| `backend/src/middlewares` | Validar entradas, comprobar JWT y roles, y centralizar el manejo de errores. |
-| `backend/src/services` | Aplicar reglas de negocio, coordinar operaciones con los modelos e integrar IA, APIs y n8n. |
-| `backend/tests` | Alojar pruebas unitarias por capa e integración cuando haya componentes ejecutables. |
+| `src/config` | Leer variables de entorno y configurar la conexión SQL. |
+| `src/models` | Representar entidades y encapsular las consultas y la persistencia en SQL. |
+| `src/controllers` | Recibir la petición validada, llamar al servicio y devolver la respuesta HTTP. |
+| `src/routes` | Declarar endpoints y ordenar sus middlewares y controladores. |
+| `src/middlewares` | Validar entradas, comprobar JWT y roles, y centralizar el manejo de errores. |
+| `src/services` | Aplicar reglas de negocio, coordinar operaciones con los modelos e integrar IA, APIs y n8n. |
+| `tests` | Alojar pruebas unitarias por capa e integración cuando haya componentes ejecutables. |
 
-Las rutas de n8n están separadas en `backend/src/routes/workflows.js`. Allí se aplican el token interno, límites de cuerpo y esquemas antes de delegar en controladores y servicios; `app.js` solo compone el router.
+Las rutas de n8n están separadas en `src/routes/workflows.js`. Allí se aplican el token interno, límites de cuerpo y esquemas antes de delegar en controladores y servicios; `app.js` solo compone el router.
 
 `src/app.js` compone la aplicación con middlewares globales, rutas y manejo de errores. `src/server.js` prepara el esquema SQL e inicia la escucha.
 
@@ -32,7 +32,7 @@ En el CRM el middleware valida la identidad y el rol. El servicio verifica el ac
 ## Límites entre componentes
 
 - React consume la API del backend. Las credenciales de SQL, IA y n8n se configuran en el entorno del backend.
-- Cada agente tiene una carpeta dentro de `backend/src/services/agents`. AG-06 recibe el resultado del cálculo y usa un proveedor configurable para seleccionar partidas. El backend conserva el control del cálculo y del texto que presenta los importes.
+- Cada agente tiene una carpeta dentro de `src/services/agents`. AG-06 recibe el resultado del cálculo y usa un proveedor configurable para seleccionar partidas. El backend conserva el control del cálculo y del texto que presenta los importes.
 - `database/migrations` versiona el esquema y `database/seeds` contiene datos sintéticos. Las mismas migraciones se ejecutan en PostgreSQL embebido y en el adaptador a servidor. Los modelos encapsulan el acceso a las tablas.
 - `n8n/workflows` contendrá las exportaciones de una instancia de n8n. Los flujos se comunicarán con Express por endpoints autenticados.
-- `docs` reúne la documentación técnica. Los entregables académicos se mantienen en `output/anteproyecto`.
+- `docs` reúne la documentación técnica. Los entregables académicos se mantienen en `docs/anteproyecto/`.

@@ -6,14 +6,14 @@ Revisión del 7 de diciembre de 2026. Usá esta lista al preparar las pruebas co
 
 - [x] Elegir un proyecto Supabase dedicado `remateCR` (`hyhskwbqwmapyeeottzg`), activo en `us-east-2`.
 - [x] Aplicar el esquema sin los anuncios de demostración: 27 tablas, todas con RLS, Data API sin permisos para los roles públicos y 0 fichas en `assets`.
-- [x] Configurar `DATABASE_URL` en `backend/.env` con **Connect → Session pooler** del dashboard de `remateCR`. No pegues la URI ni la contraseña en el chat, capturas o Git.
-- [x] Establecer `DEMO_DATA=0` en `backend/.env`; se conservaron las demás claves locales.
+- [x] Configurar `DATABASE_URL` en `.env` con **Connect → Session pooler** del dashboard de `remateCR`. No pegues la URI ni la contraseña en el chat, capturas o Git.
+- [x] Establecer `DEMO_DATA=0` en `.env`; se conservaron las demás claves locales.
 - [x] Arrancar el backend y revisar salud: inicio muestra PostgreSQL y demostración desactivada; `/api/v1/health` responde `status: ok`, `database: ok`.
 - [ ] Mantener el plan Free si no querés pagar; Supabase puede pausar proyectos Free sin actividad durante siete días.
 - [ ] Solicitar al BN autorización escrita que indique si RemateCR puede automatizar la consulta, almacenar los campos, mostrarlos públicamente y reutilizar sus fotografías, y con qué frecuencia. La autorización verbal reportada no se ha documentado como permiso para cada uno de esos usos.
 - [ ] Si el BN no responde hoy, escoger una alternativa: ingresar manualmente edictos públicos del Poder Judicial con enlace de origen y minimización de datos personales, o usar el formulario de publicaciones de RemateCR con permiso directo del propietario.
 - [x] Implementar consulta administrativa de archivos abiertos mensuales SICOP para localizar remates vigentes; la consulta es de solo lectura y no publica.
-- [ ] La base remota no tiene cuentas administradoras. Desde la raíz del proyecto, ejecutar `npm run admin:create -w @rematecr/backend` en una terminal interactiva; el comando crea la primera cuenta admin únicamente si no existe otra y pide aceptar las políticas. La contraseña se ingresa sin mostrarla y no se comparte por chat.
+- [ ] La base remota no tiene cuentas administradoras. Desde `backend/`, ejecutar `npm run admin:create` en una terminal interactiva; el comando crea la primera cuenta admin únicamente si no existe otra y pide aceptar las políticas. La contraseña se ingresa sin mostrarla y no se comparte por chat.
 - [ ] Iniciar sesión con esa cuenta, abrir **Importaciones**, escanear SICOP y abrir el número de procedimiento en el portal oficial. Revisar el cartel para confirmar que el bien sea individual, cuál es su precio y estado, las fechas y si sus fotos pueden reutilizarse. No aprobar el lote mixto detectado como una ficha individual.
 
 ### Estado de preparación técnica
@@ -30,10 +30,10 @@ El portal de Datos Abiertos de Costa Rica permite reutilizar conjuntos publicado
 
 El recorrido detallado para completar todo está en [Guía manual por fases](guia-manual-por-fases.md). Empezaremos con inventario y servicios de prueba, seguiremos con workflows y fuentes autorizadas, y cerraremos con staging y aceptación.
 
-- [x] Groq está configurado como respaldo de Gemini en `backend/.env`; la prueba sintética Gemini → Groq respondió correctamente.
+- [x] Groq está configurado como respaldo de Gemini en `.env`; la prueba sintética Gemini → Groq respondió correctamente.
 - [x] DeepSeek está habilitado como último respaldo con autorización del titular. Probado directamente y desde AG-06 con datos de demostración; no se enviaron datos personales. Puede generar cargos por consumo.
 
-- [ ] **Revisar la configuración antes de producción.** Ejecutá `npm run preflight:production` desde la raíz. El comando no se conecta a los servicios y no muestra valores secretos; resolvé los requisitos marcados como faltantes y verificá las integraciones que vayas a activar.
+- [ ] **Revisar la configuración antes de producción.** Ejecutá `npm run preflight:production` desde `backend/`. El comando no se conecta a los servicios y no muestra valores secretos; resolvé los requisitos marcados como faltantes y verificá las integraciones que vayas a activar.
 - [ ] **Consultar Integraciones** como administrador y ejecutar **Probar conexión de IA**. La comprobación usa datos sintéticos e informa qué proveedor respondió.
 
 - [ ] **Validar AG-07.** Ingresar con el perfil Comprador usando el acceso rápido local, abrir **Comparar** y ejecutar **Explicar la comparación**.
@@ -43,7 +43,7 @@ El recorrido detallado para completar todo está en [Guía manual por fases](gui
 ## Activar WF-02
 
 - [ ] **Importar el workflow** `n8n/workflows/WF-02_Alertas.json` en tu instancia de n8n.
-- [ ] **Crear la credencial de encabezado HTTP** para `Authorization` con el valor `Bearer <N8N_WORKFLOW_TOKEN>`. Definí ese token en `backend/.env`. No guardés el token dentro del archivo JSON del workflow.
+- [ ] **Crear la credencial de encabezado HTTP** para `Authorization` con el valor `Bearer <N8N_WORKFLOW_TOKEN>`. Definí ese token en `.env`. No guardés el token dentro del archivo JSON del workflow.
 - [ ] **Revisar la URL del backend** en el nodo «Crear alertas internas». El archivo apunta al backend local en `http://127.0.0.1:4310`. Si n8n corre en otra computadora o servicio, reemplazala por una dirección que alcance al backend.
 - [ ] **Probar manualmente y luego publicar** el workflow solo cuando la URL y la credencial funcionen. Registrar la ejecución en la entrega de FWD.
 
@@ -86,7 +86,7 @@ El formulario y la revisión están implementados para demostración. Los campos
 - [ ] Después de habilitar el proveedor de IA, iniciar sesión con el perfil administrador, abrir **Documentos**, cargar el PDF y revisar cada fragmento citado contra su página original.
 - [ ] Aprobar únicamente los campos respaldados por el documento. La extracción permanece como borrador y no publica bienes.
 
-Las variables disponibles figuran en el [ejemplo de entorno](../backend/.env.example). Guardá los secretos solo en el entorno correspondiente. Para cerrar un punto basta anotar fecha y resultado en esta lista. Los enlaces de recuperación, contraseñas y claves de proveedor son privados.
+Las variables disponibles figuran en el [ejemplo de entorno](../.env.example). Guardá los secretos solo en el entorno correspondiente. Para cerrar un punto basta anotar fecha y resultado en esta lista. Los enlaces de recuperación, contraseñas y claves de proveedor son privados.
 
 ## Decisiones pendientes para publicar
 

@@ -2,7 +2,7 @@ import { ArrowRight, Building2, CarFront, FileText, Plus, Scale, ShieldCheck, Ta
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { useRemote } from '../api/useRemote.js'
 import { useComparison } from '../app/comparison.jsx'
-import { CATEGORY, money } from '../app/format.js'
+import { CATEGORY, money, moneyExact } from '../app/format.js'
 import { useSession } from '../app/session.jsx'
 import { NaturalSearch } from './natural-search.jsx'
 import { useState } from 'react'
@@ -189,8 +189,9 @@ export function AssetPage() {
       <aside className="stack" aria-label="Costos y seguimiento">
         <section className="card detail-price-card">
           {details.discountPercent !== undefined ? <span className="discount-badge">{details.discountPercent}% descuento{demo?' · demostración':''}</span> : null}
-          <span className="eyebrow">Precio publicado</span><strong className="detail-main-price">{money(asset.price)}</strong>
-          {details.appraisedValue ? <div className="detail-appraisal"><span>Valor de avalúo</span><strong>{money(details.appraisedValue)}</strong></div> : null}
+          <span className="eyebrow">{details.informativeValue!==undefined?'Valor informativo':'Precio publicado'}</span>
+          <strong className="detail-main-price">{details.informativeValue!==undefined?moneyExact(Number(details.informativeValue)):money(asset.price)}</strong>
+          {details.appraisedValue!==undefined&&details.appraisedValue!==null ? <div className="detail-appraisal"><span>Valor de avalúo</span><strong>{moneyExact(Number(details.appraisedValue))}</strong></div> : null}
           {details.folioReference ? <div className="detail-folio"><FileText size={15} aria-hidden="true" /> Código de publicación: {details.folioReference}</div> : null}
         </section>
         {asset.contactName ? <ContactPanel asset={asset} demo={demo} /> : null}

@@ -1,6 +1,6 @@
 # RemateCR AI · Dirección visual para Google Stitch
 
-Dirección visual del anteproyecto basada en el export de Stitch `stitch_rematecr_ai_design_system (1).zip`. Su `screen.png` es la referencia visual y `code.html` aporta los colores, radios y proporciones. La captura original está en [referencia-stitch.png](output/design/referencia-stitch.png). Idioma de interfaz: español de Costa Rica. RemateCR AI permite consultar y evaluar bienes en remate y adjudicados. Usar los datos de demostración indicados al final.
+Dirección visual del anteproyecto basada en el export de Stitch `stitch_rematecr_ai_design_system (1).zip`. Su `screen.png` es la referencia visual y `code.html` aporta los colores, radios y proporciones. La captura original está en [referencia-stitch.png](design/reference/referencia-stitch.png). Idioma de interfaz: español de Costa Rica. RemateCR AI permite consultar y evaluar bienes en remate y adjudicados. Usar los datos de demostración indicados al final.
 
 ## 1. Tema visual
 

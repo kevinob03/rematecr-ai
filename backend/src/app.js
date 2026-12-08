@@ -1,4 +1,4 @@
-import { extname, resolve } from 'node:path';
+import { extname, join, resolve } from 'node:path';
 import express from 'express';
 import helmet from 'helmet';
 import { createPreferencesModel } from './models/preferences.js';
@@ -25,6 +25,8 @@ import { createListingSubmissionModel } from './models/listing-submissions.js';
 import { createListingSubmissionService } from './services/listing-submissions.js';
 import { createListingImageStorage } from './services/listing-images.js';
 import { createSicopOpenDataService } from './services/sicop-open-data.js';
+import { createBnVentaBienesService } from './services/bn-venta-bienes.js';
+import { repositoryRoot } from './config/env.js';
 
 export function createApp({ db, config, staticDir, listingStorageDir, logger = console, configureRoutes, mailer = createAccountMailer(config) }) {
   const app = express();
@@ -43,8 +45,8 @@ export function createApp({ db, config, staticDir, listingStorageDir, logger = c
   const crm = createCrmService(createCrmModel(db));
   const preferenceService = createPreferencesService(createPreferencesModel(db));
   const preferences = createPreferencesController(preferenceService);
-  const imports = createImportService(createImportsModel(db));
-  const listingImages = createListingImageStorage(listingStorageDir ?? resolve('.local','listing-images'));
+  const listingImages = createListingImageStorage(listingStorageDir ?? join(repositoryRoot, '.local', 'listing-images'));
+  const imports = createImportService(createImportsModel(db), {imageStorage: listingImages});
   const listings = createListingSubmissionService(createListingSubmissionModel(db),listingImages);
   app.use('/api/v1/internal/workflows', createWorkflowRouter({
     token: config.workflowToken,
@@ -59,6 +61,8 @@ export function createApp({ db, config, staticDir, listingStorageDir, logger = c
     createApiRouter({
       db, config, logger, auth, assets, audit, crm, imports, listings, preferences: { ...preferences, service: preferenceService },
       sicopOpenData: createSicopOpenDataService(),
+      bnVentaBienes: createBnVentaBienesService(),
+      listingImages,
       simulate: createSimulator(assets),
       requireRoles: createRequireRoles(auth),
       configureRoutes,

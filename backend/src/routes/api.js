@@ -11,11 +11,12 @@ import { createSimulationController } from '../controllers/simulations.js';
 import { createImportsController } from '../controllers/imports.js';
 import { createListingSubmissionController } from '../controllers/listing-submissions.js';
 import { createSicopOpenDataController } from '../controllers/sicop-open-data.js';
+import { createBnVentaBienesController } from '../controllers/bn-venta-bienes.js';
 import { limitLogin, limitListingSubmission } from '../middlewares/request.js';
 import { validate } from '../middlewares/validate.js';
 import { schemas } from './schemas.js';
 
-export function createApiRouter({ db, config, logger, auth, assets, audit, crm, imports, listings, preferences, simulate, requireRoles, configureRoutes, sicopOpenData }) {
+export function createApiRouter({ db, config, logger, auth, assets, audit, crm, imports, listings, preferences, simulate, requireRoles, configureRoutes, sicopOpenData, bnVentaBienes, listingImages }) {
   const router = Router();
   const authController = createAuthController(auth, config);
   const assetController = createAssetController(assets);
@@ -23,6 +24,7 @@ export function createApiRouter({ db, config, logger, auth, assets, audit, crm, 
   const importsController = createImportsController(imports);
   const listingController = createListingSubmissionController(listings);
   const sicopController = createSicopOpenDataController(sicopOpenData);
+  const bnController = bnVentaBienes ? createBnVentaBienesController({bnVentaBienes, imports, imageStorage: listingImages}) : null;
 
   router.post('/listing-submissions',limitListingSubmission(),express.json({limit:'16mb'}),
     validate({body:schemas.listingSubmission}),listingController.submit);
@@ -56,9 +58,19 @@ export function createApiRouter({ db, config, logger, auth, assets, audit, crm, 
     validate({params:schemas.id,body:schemas.listingReview}),listingController.review);
   router.post('/imports/csv',requireRoles('admin'),validate({body:schemas.csvImport}),importsController.receive);
   router.get('/imports/sicop/preview',requireRoles('admin'),sicopController.preview);
-  router.get('/imports/pending',requireRoles('admin'),validate({query:schemas.pagination}),importsController.pending);
+  if (bnController) {
+    router.get('/imports/bn-venta-bienes/preview',requireRoles('admin'),bnController.preview);
+    router.post('/imports/bn-venta-bienes',requireRoles('admin'),validate({body:schemas.bnImport}),bnController.importSelected);
+    router.get('/imports/:rowId/images/:imageId',requireRoles('admin'),
+      validate({params:schemas.importImageParams}),bnController.pendingImage);
+  }
+  router.get('/imports/pending/summary',requireRoles('admin'),importsController.pendingSummary);
+  router.get('/imports/pending',requireRoles('admin'),validate({query:schemas.importPending}),importsController.pending);
   router.get('/imports/history',requireRoles('admin'),validate({query:schemas.pagination}),importsController.history);
   router.get('/imports/batches/:id',requireRoles('admin'),validate({params:schemas.id}),importsController.batchDetails);
+  router.post('/imports/approve-selected',requireRoles('admin'),validate({body:schemas.importApproveSelected}),importsController.approveSelected);
+  router.post('/imports/approve-all',requireRoles('admin'),validate({body:schemas.importApproveAll}),importsController.approveAll);
+  router.post('/imports/reject-all',requireRoles('admin'),validate({body:schemas.importRejectAll}),importsController.rejectAll);
   router.patch('/imports/:id',requireRoles('admin'),validate({params:schemas.id,body:schemas.importReview}),importsController.review);
   const favorites = createFavoritesController(assets);
   router.get('/favorites', requireRoles('buyer'), validate({ query: schemas.pagination }), favorites.list);

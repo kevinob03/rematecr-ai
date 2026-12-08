@@ -24,11 +24,11 @@ Revisada el 2 de diciembre de 2026. Esta guía ordena las conexiones, decisiones
 
 ### 2. Configurar la IA en el entorno local
 
-- [ ] Copiar `backend/.env.example` a `backend/.env` si todavía no existe. No reemplazar un archivo existente sin conservar sus valores.
+- [ ] Copiar `.env.example` a `.env` si todavía no existe. No reemplazar un archivo existente sin conservar sus valores.
 - [ ] Completar `AI_API_URL`, `AI_API_KEY` y `AI_MODEL` con datos del proveedor que ya elegiste y autorizaste.
 - [ ] Mantener Gemini API en Free como principal. Para que el proyecto siga costando cero, no asociar una cuenta de facturación ni activar funciones de pago.
 - [x] Crear una cuenta en Groq Console y una API key de prueba. La organización se mantiene en **Free**; no actualizar a Developer ni agregar método de pago.
-- [x] Completar `AI_BACKUP_API_URL`, `AI_BACKUP_API_KEY` y `AI_BACKUP_MODEL` en `backend/.env`. No compartir la clave por chat; permanece fuera de Git.
+- [x] Completar `AI_BACKUP_API_URL`, `AI_BACKUP_API_KEY` y `AI_BACKUP_MODEL` en `.env`. No compartir la clave por chat; permanece fuera de Git.
 - [x] DeepSeek está habilitado como último respaldo con autorización del titular. La conexión sintética directa y AG-06 desde la interfaz respondieron con `deepseek-flash`; este proveedor puede generar cargos.
 - [x] La aplicación intenta cada proveedor configurado como máximo una vez y continúa ante errores HTTP, de red, timeout o JSON inválido. No repite solicitudes al mismo proveedor.
 - [ ] Usar solo datos ficticios en ambos proveedores. Gemini informa que la cuota gratuita puede usar solicitudes para mejorar sus productos; Groq no conserva por defecto solicitudes de inferencia, pero puede retenerlas hasta 30 días para confiabilidad y abuso.
@@ -39,7 +39,7 @@ Revisada el 2 de diciembre de 2026. Esta guía ordena las conexiones, decisiones
 
 ### 3. Configurar el correo de prueba
 
-- [ ] Completar `SMTP_HOST`, `SMTP_PORT` y `MAIL_FROM`. Si el servidor usa autenticación, completar `SMTP_USER` y `SMTP_PASSWORD` en `backend/.env`.
+- [ ] Completar `SMTP_HOST`, `SMTP_PORT` y `MAIL_FROM`. Si el servidor usa autenticación, completar `SMTP_USER` y `SMTP_PASSWORD` en `.env`.
 - [ ] Configurar el primer origen de `CORS_ALLOWED_ORIGINS` como `http://127.0.0.1:5173` mientras la prueba sea local.
 - [ ] Reiniciar el backend y registrar una cuenta descartable con un buzón que puedas revisar.
 - [ ] Solicitar recuperación, abrir el enlace recibido y fijar una contraseña nueva. Comprobar que el enlace no funcione una segunda vez.
@@ -55,7 +55,7 @@ IA y correo muestran valores configurados en el panel, una consulta real autoriz
 
 ### 1. Preparar el token interno de n8n
 
-- [ ] Generar un token aleatorio de al menos 32 bytes directamente en el equipo; guardarlo en `N8N_WORKFLOW_TOKEN` dentro de `backend/.env` y en una credencial secreta de n8n.
+- [ ] Generar un token aleatorio de al menos 32 bytes directamente en el equipo; guardarlo en `N8N_WORKFLOW_TOKEN` dentro de `.env` y en una credencial secreta de n8n.
 - [ ] No escribir el token en un workflow exportado, documento, captura de pantalla ni mensaje de chat.
 - [ ] Reiniciar el backend y confirmar en **Integraciones** que detecta la configuración. El token nunca debe mostrarse en la pantalla.
 
