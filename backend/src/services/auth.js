@@ -21,7 +21,7 @@ function digest(token) {
   return createHash('sha256').update(token).digest('hex');
 }
 
-export function createAuthService(model, { jwtSecret, sessionTtlSeconds = 7200 }, { sendRecovery, sendClosure } = {}, logger = console) {
+export function createAuthService(model, { jwtSecret, sessionTtlSeconds = 7200 }, { sendRecovery, sendClosure, lookupIdentification } = {}, logger = console) {
   const claims = {
     issuer: TOKEN_ISSUER,
     audience: TOKEN_AUDIENCE,
@@ -54,8 +54,12 @@ export function createAuthService(model, { jwtSecret, sessionTtlSeconds = 7200 }
     },
 
     policyHistory: model.policyHistory,
-    async register({ name, email, password, version, terms, privacy }) {
-      await model.register({ name, email, hash: await bcrypt.hash(password, 12), version, policyIds:[terms,privacy] });
+    async register({ name, email, password, version, terms, privacy, identification, identificationMode }) {
+      if (identificationMode === 'hacienda') {
+        const verified = await lookupIdentification(identification);
+        name = verified.name;
+      }
+      await model.register({ name, email, identification, hash: await bcrypt.hash(password, 12), version, policyIds:[terms,privacy] });
     },
 
     async requestReset(email) {

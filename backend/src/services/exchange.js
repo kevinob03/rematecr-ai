@@ -1,5 +1,5 @@
-const endpoint = 'https://api.frankfurter.dev/v2/providers/bccr/rates?base=USD&quotes=CRC';
-const source = 'Banco Central de Costa Rica vía Frankfurter';
+const endpoint = 'https://api.hacienda.go.cr/indicadores/tc/dolar';
+const source = 'Ministerio de Hacienda de Costa Rica · tipo de cambio de venta';
 const day = 86_400_000;
 
 export function createExchangeService({ fetchImpl = globalThis.fetch, now = Date.now } = {}) {
@@ -13,12 +13,13 @@ export function createExchangeService({ fetchImpl = globalThis.fetch, now = Date
       const response = await fetchImpl(endpoint, { signal: AbortSignal.timeout(6000), redirect: 'error' });
       if (!response.ok) throw new Error('El proveedor no está disponible');
       const data = await response.json();
-      const quote = Array.isArray(data) && data.length === 1 ? data[0] : null;
-      const timestamp = Date.parse(quote?.date + 'T00:00:00Z');
-      if (quote?.base !== 'USD' || quote.quote !== 'CRC' || !Number.isFinite(quote.rate)
-        || quote.rate <= 0 || !Number.isFinite(timestamp) || timestamp > now()
-        || new Date(timestamp).toISOString().slice(0,10) !== quote.date) throw new Error('Observación inválida');
-      lastQuote = { rate: quote.rate, date: quote.date };
+      const observation = data?.venta;
+      const date = observation?.fecha;
+      const rate = observation?.valor;
+      const timestamp = Date.parse(date + 'T00:00:00Z');
+      if (!Number.isFinite(rate) || rate <= 0 || !Number.isFinite(timestamp) || timestamp > now()
+        || new Date(timestamp).toISOString().slice(0,10) !== date) throw new Error('Observación inválida');
+      lastQuote = { rate, date };
       lastAttemptFailed = false;
       refreshAfter = now() + 60 * 60_000;
     } catch {

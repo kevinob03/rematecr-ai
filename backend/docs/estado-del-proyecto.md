@@ -1,5 +1,36 @@
 # Estado y checklist de RemateCR AI
 
+## Actualizacion de revision del checklist docente — 9 de diciembre de 2026
+
+Esta seccion reemplaza las notas de estado anteriores donde haya diferencias. Se basa en las fotos del checklist, el repositorio y evidencia compartida de n8n. El avance global estimado es **88% (queda 12%)**; no es una nota oficial. La ultima ejecucion registrada de `npm test` tuvo **29 pruebas aprobadas y 0 fallidas**.
+
+### Parcial/No que ya avanzaron
+
+- [x] **WF-02 Alertas:** importado y publicado en n8n; el historial compartido muestra tres ejecuciones exitosas. Tiene ejecucion diaria a las 8:00 en `America/Costa_Rica`.
+- [x] **WF-01 Ingreso CSV:** importado y ejecutado; la captura compartida mostro ambos nodos exitosos. Falta comprobar que el lote de prueba aparezca en RemateCR y rechazarlo/retirarlo para limpiar la cola.
+- [x] **APIs externas (53–57):** Hacienda esta integrada desde servicios del backend para tipo de cambio y consulta de identificacion/nombre, con timeout, manejo de errores y alternativa manual; no se exponen credenciales al frontend. Falta guardar evidencia de la prueba real y la aceptacion docente.
+- [x] **DER y diccionario (35–37):** `modelo-de-datos.md` contiene diagrama, PK/FK, tipos y revision de 3FN. Falta cotejarlo con el esquema remoto completo y obtener visto bueno del profesor.
+- [x] **Pruebas (68–72):** 29 aprobadas y 0 fallidas en la ultima ejecucion. Esto no demuestra por si solo toda la cobertura exigida: falta documentar casos y cobertura de middleware, controladores, servicios/agentes y comando unico.
+- [x] **Terminos y privacidad (66, 78–79):** registro tiene lectura ampliada y aceptacion explicita. Falta aprobacion del contenido final, datos reales del responsable, canales de contacto, plazos de conservacion y proveedores.
+
+### Aun Parcial
+
+- [ ] **BD y modelado (34, 38–41):** PostgreSQL/Supabase y entidades de usuarios, roles, auditoria, consentimientos y bajas existen. Falta revisar integralmente relaciones/cardinalidades, normalizacion, diccionario, migraciones y seed contra el checklist; la base remota no tiene fichas de muestra.
+- [ ] **Bcrypt/login (42):** bcrypt y autenticacion estan implementados, pero falta evidencia de pruebas especificas de hash/login y validacion docente.
+- [ ] **Agentes (48–51):** no esta demostrado que los ocho cumplan contratos independientes, acceso por rol, registro de uso en BD y documentacion completa. AG-04 sigue pendiente de definir/implementar.
+- [ ] **Rutas por rol (64):** existen guards frontend y autorizacion backend; falta demostrar el recorrido y bloqueo de cada rol con evidencia.
+- [ ] **Tests (69–72):** la suite pasa, pero la cobertura concreta de middlewares, controladores principales y servicios/agentes con respuestas externas simuladas debe cotejarse contra la rubrica.
+- [ ] **Baja de cuenta (80–83):** existe el flujo y la decision de conservar estadisticas anonimas. Falta probar correo SMTP, notificacion final, registro persistido y recorrido completo con evidencia.
+
+### Aun No / pendiente operativo
+
+- [ ] **Fuente real para WF-01:** el flujo recibe CSV autenticado, pero no consulta automaticamente un portal/API de bienes. Elegir la fuente y confirmar permiso de recoleccion/publicacion requiere una decision humana.
+- [ ] **Administrador remoto:** Supabase esta conectado, pero falta ejecutar `npm run admin:create` para crear la cuenta admin.
+- [ ] **Cierre de produccion:** SMTP, dominio/HTTPS, respaldos y restauracion, revision de seguridad, almacenamiento persistente de fotos y despliegue siguen pendientes.
+- [x] **WF-03 fuera de alcance:** el profesor confirmo que WF-01 y WF-02 bastan.
+
+**Manual inmediato:** confirmar el lote WF-01 en Importaciones y rechazarlo; crear la cuenta admin de Supabase; decidir fuente permitida para datos reales. WF-02 esta publicado, por lo que su programacion diaria esta activa.
+
 Revisado el 7 de diciembre de 2026. Las casillas marcadas describen funciones que ya están en el repositorio y en la demostración local. No implican que se hayan aceptado para producción ni que se hayan validado con servicios externos.
 
 ## Avance estimado
@@ -20,7 +51,7 @@ Los porcentajes se redondean al reportarlos. Subirán cuando se completen o vali
 ## Implementaciones acordadas
 
 - [x] **1. Producto local y preparación:** funcionalidades locales, revisión administrativa con trazabilidad, controles de seguridad documentados y preflight de producción incorporados. La aceptación automatizada y el despliegue se reservan para el cierre.
-- [ ] **2. Integraciones y fuentes:** IA, correo, WF-01, WF-02 en la instancia final, WF-03 y AG-04. Requiere configurar cuentas y definir las fuentes permitidas.
+- [ ] **2. Integraciones y fuentes:** IA, correo, WF-01 y WF-02 en n8n, y AG-04. Requiere configurar cuentas y definir fuentes permitidas. El profesor indicó que WF-01 y WF-02 bastan para la entrega; WF-03 queda fuera de alcance.
 - [ ] **3. Cierre:** ejecutar validación integral, resolver hallazgos, preparar infraestructura y desplegar con secretos y dominio finales.
 
 ## Implementado en la demostración local
@@ -88,7 +119,7 @@ El análisis de fuentes está en [Fuentes de datos del catálogo](catalogo-fuent
 El catálogo ya admite envíos de vendedores y revisión administrativa, pero no hay publicaciones reales recibidas. Las fichas de ejemplo y sus fotos son ficticias. Las fotos cargadas se almacenan localmente en `.local/listing-images`; antes de producción falta un almacenamiento de objetos persistente, textos finales de consentimiento/privacidad y una política de conservación y eliminación.
 
 - [ ] **WF-01: ingesta automática desde una fuente autorizada.** Endpoint y workflow n8n genérico implementados para recibir CSV autenticados y enviarlos a revisión; falta importar/configurar n8n, conectar el origen elegido y autorizar su uso y publicación.
-- [ ] **WF-03: indexación documental automatizada con n8n.** La aplicación ya consulta documentos aprobados; falta acordar el repositorio documental y automatizar la entrada.
+- [ ] **WF-01/WF-02 en n8n:** importar, configurar credenciales y URL alcanzable, ejecutar pruebas y guardar evidencia. El profesor confirmó que estos dos flujos bastan para la entrega; WF-03 no es requisito.
 - [ ] **AG-04: visión por computadora.** Falta definir imágenes autorizadas y qué atributos visibles debe describir; por eso no se inventa aún su alcance.
 - [ ] Completar la integración de los puntos anteriores con permisos, manejo de errores y documentación de operación.
 
@@ -100,7 +131,6 @@ El catálogo ya admite envíos de vendedores y revisión administrativa, pero no
 - [ ] Configurar SMTP y comprobar recuperación de contraseña y correo de cierre con un buzón de prueba.
 - [ ] Importar y configurar WF-02 en la instancia final de n8n; crear la credencial secreta y confirmar que la URL del backend sea alcanzable.
 - [ ] Elegir y autorizar la fuente de datos de WF-01 y aportar un CSV de prueba o acceso API permitido.
-- [ ] Elegir el repositorio y la frecuencia para WF-03.
 - [ ] Autorizar ejemplos de imágenes y definir los campos de AG-04.
 - [ ] Confirmar el contenido final de privacidad: canal para ejercer derechos, retención y proveedores autorizados.
 - [ ] Preparar el despliegue: proveedor, dominio, variables de entorno y base PostgreSQL administrada.

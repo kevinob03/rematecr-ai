@@ -27,6 +27,7 @@ function executionSpy() {
       events.push(['begin', ...args]);
       return 'attempt';
     },
+    async useProvider() {},
     async finish(...args) {
       events.push(['finish', ...args]);
     },

@@ -6,7 +6,7 @@ El esquema usa PostgreSQL. Las migraciones contienen los cambios versionados y l
 
 | Tabla | Responsabilidad |
 | --- | --- |
-| `roles`, `users` | Roles del sistema y cuentas. El correo normalizado es único y la contraseña tiene formato de hash bcrypt. |
+| `roles`, `users` | Roles del sistema y cuentas. El correo normalizado y, cuando existe, el número de identificación son únicos; la contraseña tiene formato de hash bcrypt. La identificación se guarda para las nuevas cuentas y no se expone en respuestas públicas. |
 | `sessions` | Vigencia y revocación de sesiones autenticadas. |
 | `sources`, `assets` | Procedencia y estado del catálogo. Una fuente puede respaldar varios bienes. |
 | `asset_images` | Galería ordenada por ficha; las imágenes cargadas se sirven solo si el bien está publicado. |

@@ -7,6 +7,7 @@ function fixture(reply) {
   const agent = createSearchAgent({
     config: { url: 'https://provider.example.test/chat/completions', key: 'demo', model: 'test' },
     executions: { begin: async (...args) => { events.push(args); return 'run'; },
+      useProvider: async () => {},
       finish: async (...args) => { events.push(args); } },
     fetchImpl: async (_, request) => {
       const data = JSON.parse(JSON.parse(request.body).messages[1].content);

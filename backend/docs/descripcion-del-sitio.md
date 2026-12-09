@@ -39,7 +39,7 @@ RemateScore es una propuesta de afinidad, no una medida de rentabilidad, valor d
 
 ## Estado de la demostración
 
-El catálogo de prueba, las cuentas por rol, el simulador, el CRM, favoritos, filtros, perfiles, tipos de cambio y los servicios de agentes distintos de AG-04 se implementan en la aplicación local. La disponibilidad de las funciones de IA depende de la configuración de un proveedor. Los correos requieren SMTP. La aplicación permite cargar un CSV autorizado y revisar sus filas; todavía no hay una conexión automatizada a la fuente de datos (WF-01). WF-02 tiene una exportación de n8n que debe importarse y configurarse en la instancia final. WF-03 y AG-04 siguen pendientes.
+El catálogo de prueba, las cuentas por rol, el simulador, el CRM, favoritos, filtros, perfiles, tipos de cambio y los servicios de agentes distintos de AG-04 se implementan en la aplicación local. La disponibilidad de las funciones de IA depende de la configuración de un proveedor. Los correos requieren SMTP. La aplicación permite cargar un CSV autorizado y revisar sus filas; WF-01 tiene un flujo genérico para su entrada en n8n y requiere conectar una fuente autorizada. WF-02 tiene una exportación para alertas que debe importarse y configurarse en la instancia final. Según la indicación del profesor, WF-01 y WF-02 bastan para la entrega; WF-03 no es requerido. AG-04 sigue pendiente.
 
 ## En una frase
 

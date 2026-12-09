@@ -1,10 +1,10 @@
 export function createAuthModel(db) {
   return {
-    register({ name, email, hash, version, policyIds }) {
+    register({ name, email, hash, version, policyIds, identification }) {
       return db.transaction(async (tx) => {
         const { rows } = await tx.query(
-          `INSERT INTO users(name,email,password_hash,role_id) VALUES ($1,$2,$3,'buyer')
-           ON CONFLICT (email) DO NOTHING RETURNING id`, [name,email,hash]);
+          `INSERT INTO users(name,email,password_hash,role_id,national_id) VALUES ($1,$2,$3,'buyer',$4)
+           ON CONFLICT DO NOTHING RETURNING id`, [name,email,hash,identification]);
         if (rows.length) await tx.query('INSERT INTO account_acceptances(user_id,version) VALUES ($1,$2)', [rows[0].id,version]);
         if (rows.length && policyIds) {
           for (const policy of policyIds) {

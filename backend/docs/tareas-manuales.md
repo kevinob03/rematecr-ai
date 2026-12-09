@@ -1,5 +1,15 @@
 # Tareas manuales de Kevin
 
+## Actualizacion de n8n — 9 de diciembre de 2026
+
+- [x] **WF-02:** importado y publicado; se observaron tres ejecuciones exitosas. La programacion diaria a las 8:00 `America/Costa_Rica` esta activa.
+- [x] **WF-01:** importado y ejecutado con ambos nodos exitosos.
+- [ ] **WF-01:** comprobar que el lote de prueba llego a **Importaciones** en RemateCR y rechazarlo/retirarlo para limpiar la cola.
+- [ ] **WF-01:** conectar una fuente real solo despues de elegirla y confirmar que se permite recolectar y publicar esos datos.
+- [ ] No crear WF-03 para esta entrega: el profesor confirmo que WF-01 y WF-02 bastan.
+
+El token de n8n se roto durante la configuracion. No copiar valores de tokens desde capturas o conversaciones; el valor vigente debe coincidir entre `backend/.env` y la credencial HTTP Header Auth de n8n.
+
 Revisión del 7 de diciembre de 2026. Usá esta lista al preparar las pruebas con servicios reales. El desarrollo y las pruebas locales pueden continuar mientras estos puntos estén pendientes.
 
 ## Prioridad de hoy: Supabase y primer origen de datos
@@ -78,7 +88,7 @@ El formulario y la revisión están implementados para demostración. Los campos
 
 - [ ] **WF-01:** indicar qué entidad o portal se puede consultar, confirmar que permite recolectar y republicar los datos, y facilitar una cuenta/API autorizada o un formato de exportación. La importación CSV ya funciona; la conexión automática depende de esta decisión.
 - [ ] **AG-04:** autorizar ejemplos de imágenes y especificar qué atributos visibles se quieren describir. No enviar fotografías personales o documentos de identidad para esta función.
-- [ ] **WF-03:** definir qué repositorio documental aprobado debe vigilar n8n y con qué frecuencia. El sitio ya puede consultar documentos aprobados; falta automatizar la indexación desde una fuente acordada.
+- [ ] Conectar y validar WF-01 y WF-02 siguiendo [Guía para conectar n8n](guia-conectar-n8n.md). El profesor indicó que estos dos bastan para la entrega; WF-03 queda fuera de alcance.
 
 ## Verificar AG-02 con un documento
 

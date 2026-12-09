@@ -16,7 +16,7 @@ export function Problem({ error, retry }) {
   return <section className="card feedback" role="alert">
     <span className="feedback-icon"><CircleAlert size={23} aria-hidden="true" /></span>
     <div><h2>Algo salió mal</h2><p>{error.message}</p>
-      {retry ? <button className="button secondary" onClick={retry}>Intentar de nuevo</button> : null}
+      {retry ? <button type="button" className="button secondary" onClick={retry}>Intentar de nuevo</button> : null}
     </div>
   </section>
 }

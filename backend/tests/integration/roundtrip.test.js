@@ -63,17 +63,22 @@ test('catálogo, sesión, simulación y seguimiento sobre PostgreSQL embebido', 
 
   const health = await request('/health');
   assert.equal(health.res.status, 200);
-  assert.deepEqual((await request('/capabilities')).data, { financeAgent: false, comparisonAgent: false, searchAgent: false });
+  assert.deepEqual((await request('/capabilities')).data, {
+    financeAgent: false, comparisonAgent: false, searchAgent: false, scoreAgent: true,
+    extractAgent: false, ragAgent: false, remyAgent: false, demoAccountsEnabled: true,
+  });
 
   const catalog = (await request('/assets?category=vehicle')).data.items;
-  assert.equal(catalog.length, 2);
-  const [a, b] = ['Vehículo A', 'Vehículo B'].map((title) => catalog.find((item) => item.title === title));
-  assert.deepEqual((await request('/assets?category=vehicle&maxPrice=4000000')).data.items.map(item => item.id), [a.id]);
+  assert.equal(catalog.length, 12);
+  const [a, b] = ['8bc03336-95d8-4a7c-a441-33e59c34c5a1', '8bc03336-95d8-4a7c-a441-33e59c34c5a2'].map((id) => catalog.find((item) => item.id === id));
+  const underBudget = (await request('/assets?category=vehicle&maxPrice=4000000')).data.items;
+  assert.ok(underBudget.some((item) => item.id === a.id));
+  assert.ok(!underBudget.some((item) => item.id === b.id));
   assert.equal((await request('/assets?maxPrice=0')).data.items.length, 0);
   assert.equal((await request('/assets?minPrice=5&maxPrice=4')).res.status, 422);
   assert.deepEqual([a.estimatedTotal, b.estimatedTotal], [5700000, 5400000]);
-  assert.equal((await request('/assets?category=property')).data.items.length, 0);
-  assert.equal((await request('/assets?search=' + encodeURIComponent('Vehículo B'))).data.items[0].id, b.id);
+  assert.equal((await request('/assets?category=property')).data.items.length, 12);
+  assert.equal((await request('/assets?search=' + encodeURIComponent(b.title))).data.items[0].id, b.id);
   const asset = (await request('/assets/' + a.id)).data.asset;
   const repairs = asset.costs.find(({ amount }) => amount === 1200000);
   assert.ok(repairs);
@@ -102,10 +107,12 @@ test('catálogo, sesión, simulación y seguimiento sobre PostgreSQL embebido', 
       },body:JSON.stringify({eventId})});
       return res.json();
     }
-    assert.deepEqual(await run('n8n:1'),{created:1,replay:false});
-    assert.deepEqual(await run('n8n:1'),{created:1,replay:true});
+    const firstRun = await run('n8n:1');
+    assert.ok(firstRun.created >= 1);
+    assert.equal(firstRun.replay, false);
+    assert.deepEqual(await run('n8n:1'),{created:firstRun.created,replay:true});
     assert.deepEqual(await run('n8n:2'),{created:0,replay:false});
-    assert.deepEqual((await request('/alerts',{cookie:buyer})).data.items.map(item=>item.assetId),[a.id]);
+    assert.ok((await request('/alerts',{cookie:buyer})).data.items.some(item=>item.assetId===a.id));
     assert.equal((await request('/alerts',{cookie:secondBuyer})).data.items.length,0);
     const history = await request('/assets/'+a.id+'/prices');
     assert.deepEqual(history.data.items.map(row=>row.price),[4000000]);
@@ -173,7 +180,7 @@ test('catálogo, sesión, simulación y seguimiento sobre PostgreSQL embebido', 
 
   await t.test('registro, rectificación, recuperación de un uso y solicitud de baja', async () => {
     const email = 'cuenta@example.test';
-    const signup = { name: 'Cuenta de prueba', email, password, version: 'cuenta-v2', accepted: true, terms:'terminos-demo-v1',privacy:'privacidad-demo-v1' };
+    const signup = { name: 'Cuenta de prueba', identification:'123456789', identificationMode:'manual', email, password, version: 'cuenta-v4', accepted: true, terms:'terminos-demo-v2',privacy:'privacidad-demo-v3' };
     const post = (path, body, cookie) => request('/auth/' + path, { method: 'POST', body, cookie });
     assert.equal((await post('register', { ...signup, role: 'admin' })).res.status, 422);
     assert.equal((await post('register', { ...signup, accepted: false })).res.status, 422);

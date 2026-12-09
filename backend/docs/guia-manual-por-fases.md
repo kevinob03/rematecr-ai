@@ -76,15 +76,16 @@ IA y correo muestran valores configurados en el panel, una consulta real autoriz
 - [ ] Revisar las filas y URLs originales. Aprobar solo información autorizada; confirmar que la publicación requiere aprobación humana.
 - [ ] No activar una extracción automática ni publicar datos hasta confirmar el permiso de la fuente.
 
-### 4. Definir WF-03 y AG-04
+### 4. Agente documental opcional (AG-04)
 
-- [ ] Elegir el repositorio documental permitido, quién puede acceder y cada cuánto se sincronizaría. No configurar el flujo hasta identificar el repositorio.
+- [ ] WF-03 no forma parte de la entrega según la aclaración del profesor; no se requiere implementarlo.
+- [ ] Si se desarrolla AG-04, elegir el repositorio documental permitido, quién puede acceder y cada cuánto se sincronizaría. No configurar hasta identificar el repositorio.
 - [ ] Autorizar ejemplos de imágenes para AG-04 y especificar los atributos visibles que el agente describiría. No incluir rostros, identificaciones ni datos privados.
 - [ ] Confirmar que los documentos e imágenes se pueden tratar para este propósito antes de conectarlos.
 
 ### Criterio para cerrar la fase 2
 
-Los workflows que se hayan habilitado ejecutan correctamente, la credencial está guardada en n8n y no en Git, y cada fuente usada tiene responsable y autorización documentados. WF-03 y AG-04 pueden permanecer pendientes si falta una decisión.
+WF-01 y WF-02 ejecutan correctamente, la credencial está guardada en n8n y no en Git, y cada fuente usada tiene responsable y autorización documentados. AG-04 es un agente opcional pendiente de definición.
 
 ## Fase 3 — Gobernanza, seguridad y entorno de staging
 
@@ -125,7 +126,7 @@ Preflight sin requisitos obligatorios faltantes, aceptación y suite registradas
 ## Estado actual
 
 - Fase 1: Gemini, Groq y DeepSeek están configurados localmente. La prueba sintética Gemini → Groq respondió correctamente; DeepSeek respondió directamente y desde AG-06. No se enviaron datos personales. Falta ejecutar la comprobación del panel y validar AG-07 con comprador. Falta inventariar SMTP y n8n.
-- Fase 2: WF-01 tiene endpoint autenticado y workflow genérico exportado; falta importar n8n y elegir fuente. WF-02 está exportado; WF-03 y AG-04 esperan definiciones.
+- Fase 2: WF-01 tiene endpoint autenticado y workflow genérico exportado; falta importar n8n y elegir fuente. WF-02 está exportado; falta conectarlo y probarlo en n8n. WF-03 no es requisito de la entrega; AG-04 es opcional.
 - Fase 3: pendiente; no se ha elegido infraestructura de staging/producción.
 - Fase 4: pendiente; no se marca como aprobada sin ejecución real.
 

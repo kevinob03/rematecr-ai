@@ -26,6 +26,7 @@ import { createListingSubmissionService } from './services/listing-submissions.j
 import { createListingImageStorage } from './services/listing-images.js';
 import { createSicopOpenDataService } from './services/sicop-open-data.js';
 import { createBnVentaBienesService } from './services/bn-venta-bienes.js';
+import { createHaciendaIdentificationService } from './services/hacienda-identification.js';
 import { repositoryRoot } from './config/env.js';
 
 export function createApp({ db, config, staticDir, listingStorageDir, logger = console, configureRoutes, mailer = createAccountMailer(config) }) {
@@ -39,7 +40,8 @@ export function createApp({ db, config, staticDir, listingStorageDir, logger = c
     strictTransportSecurity: config.secureCookies ? undefined : false,
   }));
 
-  const auth = createAuthService(createAuthModel(db), config, mailer, logger);
+  const lookupIdentification = createHaciendaIdentificationService();
+  const auth = createAuthService(createAuthModel(db), config, { ...mailer, lookupIdentification }, logger);
   const assets = createAssetService(createAssetModel(db));
   const audit = createAuditService(createAuditModel(db));
   const crm = createCrmService(createCrmModel(db));
@@ -62,6 +64,7 @@ export function createApp({ db, config, staticDir, listingStorageDir, logger = c
       db, config, logger, auth, assets, audit, crm, imports, listings, preferences: { ...preferences, service: preferenceService },
       sicopOpenData: createSicopOpenDataService(),
       bnVentaBienes: createBnVentaBienesService(),
+      lookupIdentification,
       listingImages,
       simulate: createSimulator(assets),
       requireRoles: createRequireRoles(auth),

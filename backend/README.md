@@ -72,7 +72,7 @@ En el comparador, los dos costos son ₡5.700.000 y ₡5.400.000. Al borrar la p
 
 En el catálogo podés filtrar por precio publicado y categoría. El comprador puede guardar una ficha en **Favoritos** y usar **Buscar con IA** cuando el proveedor esté habilitado. AG-01 interpreta la consulta y el catálogo aplica los filtros con parámetros SQL.
 
-En la ficha y en el comparador, **Ver referencia en USD** consulta la serie USD/CRC del BCCR mediante Frankfurter. La conversión muestra fecha, tasa y fuente. El backend reutiliza la observación durante una hora y suspende la conversión tras un fallo de actualización o si la observación alcanza siete días. [Serie utilizada](https://frankfurter.dev/providers/bccr/)
+En la ficha y en el comparador, **Ver referencia en USD** consulta el tipo de cambio de venta USD/CRC publicado por la API oficial del Ministerio de Hacienda. La conversión muestra fecha, tasa y fuente. El backend reutiliza la observación durante una hora y suspende la conversión tras un fallo de actualización o si la observación alcanza siete días. La integración usa `https://api.hacienda.go.cr/indicadores/tc/dolar`; Hacienda recomienda caché, espaciar solicitudes y controlar respuestas 429. Ver [documentación de la API](https://api.hacienda.go.cr/docs/).
 
 ## Configuración y pruebas
 
@@ -93,7 +93,7 @@ Desde **Iniciar sesión** se puede crear una cuenta de comprador con aceptación
 
 Para habilitar recuperación por correo, configurá `SMTP_HOST`, `SMTP_PORT`, `MAIL_FROM` y, si corresponde, `SMTP_USER` y `SMTP_PASSWORD` en el entorno del backend. El primer origen de `CORS_ALLOWED_ORIGINS` debe ser la dirección web de React que recibirá el enlace. En desarrollo el valor predeterminado es `http://127.0.0.1:5173`. Usá un buzón SMTP de pruebas para los datos ficticios. Con credenciales o en producción se exige TLS. El enlace vence a los 20 minutos, cada solicitud invalida el enlace anterior y el cambio de contraseña cierra las sesiones existentes. Las pruebas automatizadas usan un buzón en memoria.
 
-Quedan pendientes la conexión de WF-01 a una fuente autorizada, WF-03, AG-04, importar y verificar WF-01/WF-02 en la instancia final, probar IA y SMTP reales, y preparar el despliegue público. WF-01 ya incluye un endpoint interno autenticado y una exportación n8n genérica para recibir CSV en revisión; no contiene un adaptador para un portal concreto.
+Quedan pendientes importar y verificar WF-01/WF-02 en la instancia n8n final, conectar WF-01 a una fuente autorizada, AG-04, probar IA y SMTP reales, y preparar el despliegue público. Según la indicación del profesor comunicada por Kevin, WF-01 y WF-02 bastan para la entrega; WF-03 no se considera requisito de esta entrega. WF-01 ya incluye un endpoint interno autenticado y una exportación n8n genérica para recibir CSV en revisión; no contiene un adaptador para un portal concreto. Pasos: [guía para conectar n8n](docs/guia-conectar-n8n.md).
 
 ## Organización
 
@@ -115,3 +115,5 @@ Ese es el sentido de dependencia entre módulos. Una solicitud HTTP recorre el o
 | `docs/` | Arquitectura, gobernanza, manuales y entregables. |
 
 La [arquitectura por capas](docs/arquitectura.md) explica la organización del backend. El [inventario de agentes](src/services/agents/README.md) describe sus responsabilidades. Las variables locales están documentadas en [`.env.example`](.env.example).
+
+La integración del tipo de cambio oficial y las condiciones previas para una consulta de identificación de Hacienda se documentan en [Integración con Hacienda](docs/integracion-hacienda.md). El diagrama ER y el índice del diccionario de entidades están en [Modelo de datos](docs/modelo-de-datos.md); la normalización a 3FN aún requiere revisión formal.

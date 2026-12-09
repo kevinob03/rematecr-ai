@@ -149,6 +149,7 @@ test('BN-07 el controlador importa vía imports.receive sin publicar directo', a
       assert.deepEqual(urls, ['https://ventadebienes.bncr.fi.cr/vehiculos-y-maquinaria/jac-js2-10271-1']);
       return {csv, items: [{code: '10271-1', title: 'JAC, JS2 (10271-1)', category: 'vehicle', price: 3850000, sourceUrl: urls[0], imageUrls: []}]};
     },
+    fetchItemDetails: async () => [{summary:'Descripción verificada', informativeValue:3850000, appraisedValue:null, discountPercent:null, folio:null}],
     fetchImages: async () => [[]],
   };
   const imports = {
@@ -252,6 +253,7 @@ test('BN-11 el controlador guarda imágenes y envía imageIdsByRowNumber sin pub
       csv: 'title,category,summary,price,sourceUrl\nCasa,property,Resumen,100,https://ventadebienes.bncr.fi.cr/propiedades/casa-1\n',
       items: [{code: '1-1', title: 'Casa', category: 'property', price: 100, sourceUrl: 'https://ventadebienes.bncr.fi.cr/propiedades/casa-1', imageUrls: ['https://ventadebienes.bncr.fi.cr/hubfs/casa.jpg']}],
     }),
+    fetchItemDetails: async () => [{summary:'Descripción verificada', informativeValue:100, appraisedValue:null, discountPercent:null, folio:null}],
     fetchImages: async () => [[webp]],
   };
   const imports = {

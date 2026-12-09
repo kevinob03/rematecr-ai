@@ -12,11 +12,12 @@ import { createImportsController } from '../controllers/imports.js';
 import { createListingSubmissionController } from '../controllers/listing-submissions.js';
 import { createSicopOpenDataController } from '../controllers/sicop-open-data.js';
 import { createBnVentaBienesController } from '../controllers/bn-venta-bienes.js';
+import { createIdentificationController } from '../controllers/identification.js';
 import { limitLogin, limitListingSubmission } from '../middlewares/request.js';
 import { validate } from '../middlewares/validate.js';
 import { schemas } from './schemas.js';
 
-export function createApiRouter({ db, config, logger, auth, assets, audit, crm, imports, listings, preferences, simulate, requireRoles, configureRoutes, sicopOpenData, bnVentaBienes, listingImages }) {
+export function createApiRouter({ db, config, logger, auth, assets, audit, crm, imports, listings, preferences, simulate, requireRoles, configureRoutes, sicopOpenData, bnVentaBienes, listingImages, lookupIdentification }) {
   const router = Router();
   const authController = createAuthController(auth, config);
   const assetController = createAssetController(assets);
@@ -37,6 +38,7 @@ export function createApiRouter({ db, config, logger, auth, assets, audit, crm, 
   router.put('/preferences', requireRoles('buyer'), validate({body:schemas.preferences}), preferences.save);
   router.get('/alerts', requireRoles('buyer'), validate({query:schemas.pagination}), preferences.alerts);
   router.get('/exchange-rate', validate({ query: schemas.exchange }), createExchangeController(createExchangeService()));
+  router.get('/auth/identification', limitLogin(), validate({ query: schemas.identificationLookup }), createIdentificationController(lookupIdentification));
   router.post('/auth/register', limitLogin(), validate({ body: schemas.registration }), authController.register);
   router.post('/auth/recover', limitLogin(), validate({ body: schemas.recovery }), authController.recover);
   router.post('/auth/reset', limitLogin(), validate({ body: schemas.reset }), authController.reset);

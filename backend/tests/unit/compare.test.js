@@ -13,6 +13,7 @@ function fixture(second = right, selection = ['c1', 'c2']) {
     assets: { get: async id => id === 'a' ? left : second },
     config: { key: 'test', url: 'https://provider.example.test', model: 'test-model' },
     executions: { begin: async (...args) => { events.push(args); return 'execution'; },
+      useProvider: async () => {},
       finish: async (...args) => { events.push(args); } },
     fetchImpl: async (_, req) => {
       const content = JSON.parse(req.body).messages[1].content;

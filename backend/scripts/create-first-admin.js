@@ -48,7 +48,11 @@ async function main() {
   stdout.write('Este comando crea la primera cuenta administradora. Solo funciona si aún no existe una cuenta admin.\n\n');
   for (const policy of policies) {
     stdout.write(`${policy.title}\n`);
-    for (const paragraph of policy.paragraphs) stdout.write(`${paragraph}\n`);
+    for (const section of policy.sections) {
+      stdout.write(`\n${section.title}\n`);
+      for (const paragraph of section.paragraphs) stdout.write(`${paragraph}\n`);
+    }
+    for (const reference of policy.references ?? []) stdout.write(`Referencia oficial: ${reference.label} (${reference.url})\n`);
     stdout.write('\n');
   }
   const accepted = (await ask('Si aceptás estos textos para tu cuenta administradora, escribí SI: ')).trim();
@@ -74,7 +78,7 @@ async function main() {
       const created = await tx.query(`INSERT INTO users(name,email,password_hash,role_id)
         VALUES($1,$2,$3,'admin') ON CONFLICT(email) DO NOTHING RETURNING id`, [name,email,hash]);
       if (!created.rows.length) throw new Error('Ese correo ya está registrado. No se modificó ninguna cuenta.');
-      await tx.query("INSERT INTO account_acceptances(user_id,version) VALUES($1,'cuenta-v2')", [created.rows[0].id]);
+      await tx.query("INSERT INTO account_acceptances(user_id,version) VALUES($1,'cuenta-v4')", [created.rows[0].id]);
       for (const policy of policies) {
         await tx.query('INSERT INTO policy_acceptances(user_id,policy_id) VALUES($1,$2)', [created.rows[0].id,policy.id]);
       }
