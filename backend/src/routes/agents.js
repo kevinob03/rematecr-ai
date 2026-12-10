@@ -8,6 +8,8 @@ import { createDocumentsController } from '../controllers/documents.js';
 import { createSearchAgent } from '../services/agents/search/search.js';
 import { createScoreAgent } from '../services/agents/score/score.js';
 import { createScoreController } from '../controllers/score.js';
+import { createTechnicalController } from '../controllers/technical.js';
+import { createTechnicalAgent } from '../services/agents/technical.js';
 import { createExtractAgent } from '../services/agents/extract/extract.js';
 import { createDocumentsModel } from '../models/documents.js';
 import { createRagAgent } from '../services/agents/rag/rag.js';
@@ -63,6 +65,8 @@ export function configureAgentRoutes({ env = process.env, fetchImpl = globalThis
       createRemyController(createRemyAgent({config,assets,executions,fetchImpl})));
     router.get('/agents/score/:id', requireRoles('buyer'), validate({params:schemas.id}),
       createScoreController(createScoreAgent({config,assets,preferences:preferences.service,executions,fetchImpl})));
+    router.get('/agents/technical/:id', requireRoles('buyer', 'admin'), validate({params:schemas.id}),
+      createTechnicalController(createTechnicalAgent({assets, executions})));
     router.post('/agents/extract', requireRoles('admin'), (req,res,next)=>{
       if(req.get('Content-Type')!=='application/pdf') return next(new AppError(415,'PDF_REQUIRED','Subí un archivo PDF.'));
       return express.raw({type:'application/pdf',limit:'8mb'})(req,res,next);

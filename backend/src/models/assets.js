@@ -90,5 +90,28 @@ export function createAssetModel(db) {
       );
       return result.rows[0] ? serializeAsset(result.rows[0]) : null;
     },
+
+    async removePublished(id) {
+      return db.transaction(async (tx) => {
+        const existing = await tx.query(
+          `SELECT id FROM assets WHERE id = $1 AND status = 'published' FOR UPDATE`,
+          [id],
+        );
+        if (!existing.rows.length) return null;
+
+        // Preserve import history while removing the published catalog item.
+        await tx.query('UPDATE import_rows SET asset_id = NULL WHERE asset_id = $1', [id]);
+        await tx.query('UPDATE listing_submissions SET asset_id = NULL WHERE asset_id = $1', [id]);
+        await tx.query(
+          `DELETE FROM buyer_alerts
+           WHERE event_id IN (SELECT id FROM asset_price_events WHERE asset_id = $1)`,
+          [id],
+        );
+        await tx.query('DELETE FROM asset_price_events WHERE asset_id = $1', [id]);
+        await tx.query('DELETE FROM crm_requests WHERE asset_id = $1', [id]);
+        await tx.query('DELETE FROM assets WHERE id = $1', [id]);
+        return { id };
+      });
+    },
   };
 }

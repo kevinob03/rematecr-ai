@@ -79,6 +79,7 @@ export function createApiRouter({ db, config, logger, auth, assets, audit, crm, 
   router.route('/favorites/:id').all(requireRoles('buyer'), validate({ params: schemas.id }))
     .get(favorites.read).put(favorites.save).delete(favorites.remove);
   router.get('/assets/:id', validate({ params: schemas.id }), assetController.get);
+  router.delete('/assets/:id', requireRoles('admin'), validate({ params: schemas.id }), assetController.remove);
   router.get('/assets/:id/prices', validate({params:schemas.id,query:schemas.pagination}), assetController.history);
   router.post(
     '/simulations',

@@ -4,7 +4,7 @@ Revisado el 7 de diciembre de 2026. Este documento separa el catálogo de demost
 
 ## Estado actual
 
-- El catálogo de la aplicación contiene bienes ficticios de demostración.
+- El catálogo local de demostración inicia vacío; los bienes deben provenir de una fuente autorizada o de publicaciones revisadas.
 - La importación CSV y la revisión administrativa ya funcionan; una importación no publica bienes hasta que una persona administradora la aprueba.
 - El formulario de vendedor recibe propiedades y vehículos completos con 2–8 fotos, registra la autorización y deja el envío en revisión. El administrador puede aprobarlo o rechazarlo con motivo; solo las aprobaciones aparecen en el catálogo.
 - Las fotos de ejemplo son imágenes generadas para RemateCR AI y se identifican como ficticias. Las fotos cargadas se optimizan a WebP y se guardan en `.local/listing-images`, fuera del frontend.

@@ -59,7 +59,7 @@ export function createImportService(model,{imageStorage}={}){
         const supplied=detailsByRowNumber?.[rowNumber]||{};
         const description=typeof supplied.description==='string'?supplied.description.trim().slice(0,30000):'';
         const sourceDetails={};
-        for(const key of ['informativeValue','appraisedValue','discountPercent','folioReference']){
+        for(const key of ['informativeValue','appraisedValue','discountPercent','folioReference','location']){
           const value=supplied[key];
           if(value!==undefined&&value!==null)sourceDetails[key]=value;
         }

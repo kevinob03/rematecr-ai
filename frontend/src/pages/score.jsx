@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Sparkles } from 'lucide-react'
 import { api } from '../api/client.js'
 
@@ -11,12 +11,25 @@ const labels = {
 
 export function ScorePanel({ assetId }) {
   const [state, setState] = useState({ pending:false, result:null, error:null })
+  const controllerRef = useRef(null)
+  useEffect(() => () => controllerRef.current?.abort(), [])
   async function load() {
+    controllerRef.current?.abort()
+    const controller = new AbortController()
+    controllerRef.current = controller
+    const timeout = setTimeout(() => controller.abort(), 12_000)
     setState({ pending:true,result:null,error:null })
     try {
-      const result = await api('/agents/score/' + encodeURIComponent(assetId))
+      const result = await api('/agents/score/' + encodeURIComponent(assetId), { signal: controller.signal })
       setState({ pending:false,result,error:null })
-    } catch (error) { setState({ pending:false,result:null,error }) }
+    } catch (error) {
+      setState({ pending:false,result:null,error: controller.signal.aborted
+        ? new Error('La evaluación tardó demasiado. Revisá la conexión e intentá de nuevo.')
+        : error })
+    } finally {
+      clearTimeout(timeout)
+      if (controllerRef.current === controller) controllerRef.current = null
+    }
   }
   return <section className="card source-card stack">
     <div className="panel-heading"><span className="panel-icon"><Sparkles size={19} aria-hidden="true" /></span><h2>RemateScore</h2></div>

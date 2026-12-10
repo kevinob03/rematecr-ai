@@ -60,13 +60,13 @@ Los porcentajes se redondean al reportarlos. Subirán cuando se completen o vali
 - [x] Gemini → Groq validado con consulta sintética. DeepSeek está habilitado con autorización del titular; su conexión directa y AG-06 se comprobaron con datos de demostración. Falta validar AG-07 con perfil comprador.
 - [x] Accesos rápidos locales para comprador, comprador 2, administrador y auditor; solo se muestran en desarrollo con datos de demostración activos.
 
-- [x] Proyecto full stack con frontend React, API Express por capas, base SQL, migraciones y datos ficticios.
+- [x] Proyecto full stack con frontend React, API Express por capas, base SQL, migraciones y cuentas ficticias para probar roles.
 - [x] Catálogo de bienes, filtros, fichas con procedencia y estado vacío para categorías sin datos autorizados.
 - [x] Fichas de propiedad y vehículo con características, descripción, ubicación general, contacto y galería accesible de fotos.
 - [x] Formulario público de envío de publicaciones con campos obligatorios por categoría, 2–8 fotos WebP, autorización para imágenes y aviso de exposición del contacto. Las solicitudes quedan pendientes de revisión.
 - [x] Cola administrativa para aprobar o rechazar publicaciones; solo al aprobar se crea una ficha visible. Rechazar requiere motivo y elimina las fotos almacenadas de esa solicitud.
-- [x] Catálogo de muestra con 12 propiedades y 12 vehículos ficticios, descripciones detalladas, atributos específicos por categoría e informes declarativos de condición para vehículos. Los datos y fotos no representan bienes reales ni inspecciones verificadas.
-- [x] Galerías de al menos dos imágenes para cada una de las 24 fichas, servidas desde `frontend/public/images/demo/`. Hay 36 archivos ilustrativos: las portadas son únicas por ficha y algunas vistas interiores secundarias se reutilizan entre anuncios similares; sus textos alternativos indican que son generadas y de demostración.
+- [x] Catálogo local de demostración vacío; las fichas se reciben por importación autorizada o publicaciones revisadas.
+- [x] Las imágenes y seeds del catálogo ficticio fueron retirados del modo `DEMO_DATA=1`; las fotos de publicaciones nuevas siguen almacenándose localmente durante la revisión.
 - [x] No se copiaron bienes ni fotos de BN.
 - [x] Proyecto remoto Supabase `remateCR` (`hyhskwbqwmapyeeottzg`) creado y activo en `us-east-2`; esquema PostgreSQL desplegado, 27 tablas con RLS, Data API sin permisos de tabla para `anon`/`authenticated` y cero anuncios remotos de muestra.
 - [x] Migraciones remotas registradas: baseline con las 22 migraciones existentes y ajuste de `search_path` de la función de precios. Security Advisor ya no reporta funciones con `search_path` mutable; quedan 27 avisos informativos de RLS sin políticas, deliberados porque el acceso es únicamente por Express/Postgres.

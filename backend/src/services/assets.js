@@ -20,5 +20,11 @@ export function createAssetService(model) {
       if (!asset) throw new AppError(404, 'ASSET_NOT_FOUND', 'No encontramos este bien publicado.');
       return asset;
     },
+
+    async remove(id) {
+      const deleted = await model.removePublished(id);
+      if (!deleted) throw new AppError(404, 'ASSET_NOT_FOUND', 'No encontramos este bien publicado.');
+      return deleted;
+    },
   };
 }

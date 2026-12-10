@@ -39,7 +39,11 @@ export function createScoreAgent({ config, assets, preferences, executions, fetc
       preferences.get(actorId),
     ]);
     const calculated = calculateScoreEvidence({ budget: profile.budget, asset });
-    if (!config) return { ...calculated, explanation: 'La propuesta de RemateScore no está validada. Faltan datos comprobables del bien o de tu perfil para evaluar esta afinidad.' };
+    if (!config || calculated.status === 'not_evaluable') {
+      return { ...calculated, explanation: !config
+        ? 'La propuesta de RemateScore no está validada. Faltan datos comprobables del bien o de tu perfil para evaluar esta afinidad.'
+        : 'No evaluable con la evidencia disponible. Completá tu presupuesto y preferencias para calcular una afinidad preliminar.' };
+    }
 
     const executionId = await executions.begin('AG-05', actorId, config.model);
     try {

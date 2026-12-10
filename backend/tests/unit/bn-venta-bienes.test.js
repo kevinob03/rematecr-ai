@@ -94,8 +94,19 @@ test('BN-02 extrae propiedades excluyendo otra sección y sin datos de contacto'
   assert.equal(vivienda.price, 12345678);
   assert.equal(vivienda.discountPercent, 40);
   assert.match(vivienda.location, /SAN JOSÉ/);
+  assert.equal(vivienda.title, 'Vivienda en San José, Central');
   assert.doesNotMatch(vivienda.summary, /example\.com|8888/);
   assert.doesNotMatch(vivienda.title, /Asesor/);
+});
+
+test('BN-02b convierte títulos inmobiliarios genéricos a lenguaje natural', () => {
+  const html = `<a href="https://ventadebienes.bncr.fi.cr/propiedades/inmobiliario-10203-1" class="bnv_col_ventas">
+    <div style="display:none"><div data-provincia="puntarenas">PUNTARENAS</div><div data-canton="buenos-aires">BUENOS AIRES</div><div data-distrito="buenos-aires">BUENOS AIRES</div></div>
+    <h4 class="bnv_titulo_col_in">Inmobiliario 10203-1</h4><div class="bnv_tag_tipo">Inmobiliario</div>
+  </a>`;
+  const {items} = parseBnListing(html, {category: 'property', url: 'https://ventadebienes.bncr.fi.cr/propiedades'});
+  assert.equal(items[0].code, '10203-1');
+  assert.equal(items[0].title, 'Propiedad en Puntarenas, Buenos Aires');
 });
 
 test('BN-03 extrae vehículos con código, marca, año y ubicación', () => {
@@ -107,6 +118,7 @@ test('BN-03 extrae vehículos con código, marca, año y ubicación', () => {
   assert.deepEqual(items[0].imageUrls, []);
   assert.equal(items[0].code, '10271-1');
   assert.equal(items[0].category, 'vehicle');
+  assert.equal(items[0].title, 'JAC, JS2');
   assert.equal(items[0].price, 3850000);
   assert.equal(items[0].year, 2024);
   assert.equal(items[0].location, 'Alajuela');

@@ -10,5 +10,10 @@ export function createAssetController(assets) {
     async get(req, res) {
       res.json({ asset: await assets.get(req.validated.params.id) });
     },
+
+    async remove(req, res) {
+      await assets.remove(req.validated.params.id);
+      res.status(204).end();
+    },
   };
 }

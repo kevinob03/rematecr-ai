@@ -13,6 +13,15 @@ test('catálogo, sesión, simulación y seguimiento sobre PostgreSQL embebido', 
   t.after(() => db.close());
   await initializeDatabase(db, { demoData: true });
   await initializeDatabase(db, { demoData: true });
+  await db.query(`INSERT INTO sources (id, name, status) VALUES ('roundtrip-fixture', 'Fixture de integración', 'verified')`);
+  await db.query(`INSERT INTO assets (id, slug, title, category, summary, price, source_id, status) VALUES
+    ('8bc03336-95d8-4a7c-a441-33e59c34c5a1', 'roundtrip-a', 'Vehículo fixture A', 'vehicle', 'Bien fixture para la prueba de integración.', 4000000, 'roundtrip-fixture', 'published'),
+    ('8bc03336-95d8-4a7c-a441-33e59c34c5a2', 'roundtrip-b', 'Vehículo fixture B', 'vehicle', 'Bien fixture para la prueba de integración.', 4600000, 'roundtrip-fixture', 'published')`);
+  await db.query(`INSERT INTO asset_costs (id, asset_id, label, amount, sort_order) VALUES
+    ('repair', '8bc03336-95d8-4a7c-a441-33e59c34c5a1', 'Reparaciones estimadas', 1200000, 1),
+    ('other', '8bc03336-95d8-4a7c-a441-33e59c34c5a1', 'Otros gastos estimados', 500000, 2),
+    ('repair', '8bc03336-95d8-4a7c-a441-33e59c34c5a2', 'Reparaciones estimadas', 300000, 1),
+    ('other', '8bc03336-95d8-4a7c-a441-33e59c34c5a2', 'Otros gastos estimados', 500000, 2)`);
 
   const mailbox = [];
   const notices = [];
@@ -69,7 +78,7 @@ test('catálogo, sesión, simulación y seguimiento sobre PostgreSQL embebido', 
   });
 
   const catalog = (await request('/assets?category=vehicle')).data.items;
-  assert.equal(catalog.length, 12);
+  assert.equal(catalog.length, 2);
   const [a, b] = ['8bc03336-95d8-4a7c-a441-33e59c34c5a1', '8bc03336-95d8-4a7c-a441-33e59c34c5a2'].map((id) => catalog.find((item) => item.id === id));
   const underBudget = (await request('/assets?category=vehicle&maxPrice=4000000')).data.items;
   assert.ok(underBudget.some((item) => item.id === a.id));
@@ -77,7 +86,7 @@ test('catálogo, sesión, simulación y seguimiento sobre PostgreSQL embebido', 
   assert.equal((await request('/assets?maxPrice=0')).data.items.length, 0);
   assert.equal((await request('/assets?minPrice=5&maxPrice=4')).res.status, 422);
   assert.deepEqual([a.estimatedTotal, b.estimatedTotal], [5700000, 5400000]);
-  assert.equal((await request('/assets?category=property')).data.items.length, 12);
+  assert.equal((await request('/assets?category=property')).data.items.length, 0);
   assert.equal((await request('/assets?search=' + encodeURIComponent(b.title))).data.items[0].id, b.id);
   const asset = (await request('/assets/' + a.id)).data.asset;
   const repairs = asset.costs.find(({ amount }) => amount === 1200000);
@@ -233,5 +242,10 @@ test('catálogo, sesión, simulación y seguimiento sobre PostgreSQL embebido', 
     assert.equal((await request('/crm/requests/' + privateCase.data.request.id, { cookie: admin })).res.status, 404);
     assert.equal((await db.query('SELECT id FROM users WHERE email=$1', [email])).rows.length, 0);
     assert.equal((await db.query('SELECT user_id FROM closure_requests WHERE id=$1', [folio])).rows[0].user_id, null);
+
+    assert.equal((await request('/assets/' + b.id, { method: 'DELETE', cookie: secondBuyer })).res.status, 403);
+    assert.equal((await request('/assets/' + b.id, { method: 'DELETE', cookie: admin })).res.status, 204);
+    assert.equal((await request('/assets/' + b.id)).res.status, 404);
+    assert.equal((await db.query('SELECT id FROM assets WHERE id=$1', [b.id])).rows.length, 0);
   });
 });

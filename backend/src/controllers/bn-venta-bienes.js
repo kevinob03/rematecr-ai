@@ -30,7 +30,10 @@ export function createBnVentaBienesController({bnVentaBienes, imports, imageStor
         : rows.map(() => []);
       const savedGroups = [];
       const imageIdsByRowNumber = {};
-      const detailsByRowNumber = Object.fromEntries(itemDetails.map((details,index)=>[index+2,details]));
+      const detailsByRowNumber = Object.fromEntries(itemDetails.map((details,index)=>[index+2,{
+        ...details,
+        location: items[index].location ? {label: items[index].location} : undefined,
+      }]));
       try {
         for (const [index, buffers] of imageGroups.entries()) {
           if (!buffers.length) continue;

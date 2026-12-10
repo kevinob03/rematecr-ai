@@ -1,6 +1,7 @@
-import { ArrowRight, Building2, CarFront, FileText, Plus, Scale, ShieldCheck, Tag, Check, SearchX, Headset, MapPin, Mail, Phone, MessageCircle, Images, ClipboardCheck } from 'lucide-react'
+import { ArrowRight, Building2, CarFront, FileText, Plus, Scale, ShieldCheck, Tag, Check, SearchX, Headset, MapPin, Mail, Phone, MessageCircle, Images, ClipboardCheck, Trash2, Navigation, ExternalLink } from 'lucide-react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { useRemote } from '../api/useRemote.js'
+import { api } from '../api/client.js'
 import { useComparison } from '../app/comparison.jsx'
 import { CATEGORY, money, moneyExact } from '../app/format.js'
 import { useSession } from '../app/session.jsx'
@@ -9,7 +10,9 @@ import { useState } from 'react'
 import { FavoriteButton, PriceRange, PriceHistory } from './catalog-controls.jsx'
 import { DollarReference } from '../components/exchange.jsx'
 import { ScorePanel } from './score.jsx'
+import { TechnicalPanel } from './technical.jsx'
 import { BackLink, Empty, Loading, PageHeading, Pagination, Problem, SourceStatus } from '../components/ui.jsx'
+import { ActionDialog } from '../components/action-dialog.jsx'
 
 const categories = [['', 'Todos', null], ['vehicle', 'Vehículos', CarFront], ['property', 'Inmuebles', Building2]]
 
@@ -31,7 +34,41 @@ function AddToCompare({ asset, large = false }) {
   </button>
 }
 
-function AssetRow({ asset }) {
+function DeleteAssetButton({ asset, onDeleted }) {
+  const [pending, setPending] = useState(false)
+  const [error, setError] = useState('')
+  const [dialogOpen, setDialogOpen] = useState(false)
+
+  async function remove(event) {
+    event.preventDefault()
+    event.stopPropagation()
+    setDialogOpen(true)
+  }
+
+  async function confirmRemove() {
+    setDialogOpen(false)
+    setPending(true)
+    setError('')
+    try {
+      await api('/assets/' + encodeURIComponent(asset.id), { method: 'DELETE' })
+      onDeleted?.()
+    } catch {
+      setError('No se pudo eliminar')
+    } finally {
+      setPending(false)
+    }
+  }
+
+  return <span className="asset-delete-wrap">
+    <button type="button" className="round-action asset-delete-button" aria-label={'Eliminar ' + asset.title} title="Eliminar del catálogo" onClick={remove} disabled={pending}>
+      <Trash2 size={17} aria-hidden="true" />
+    </button>
+    {error ? <span className="asset-delete-error" role="alert">{error}</span> : null}
+    {dialogOpen ? <ActionDialog title="Eliminar bien del catálogo" message={`¿Querés eliminar «${asset.title}»? Esta acción no se puede deshacer.`} confirmLabel="Eliminar" danger onCancel={() => setDialogOpen(false)} onConfirm={confirmRemove} /> : null}
+  </span>
+}
+
+function AssetRow({ asset, canDelete = false, onDeleted }) {
   return <article className="asset-row">
     <Link className="asset-row-link" to={'/bienes/' + encodeURIComponent(asset.id)}>
       {asset.coverImage ? <img className="asset-row-image" src={asset.coverImage} alt={asset.images?.[0]?.alt || ''} loading="lazy" width="112" height="84" /> : <AssetIcon category={asset.category} />}
@@ -40,6 +77,7 @@ function AssetRow({ asset }) {
       <ArrowRight size={18} className="asset-arrow" aria-hidden="true" />
     </Link>
     <AddToCompare asset={asset} />
+    {canDelete ? <DeleteAssetButton asset={asset} onDeleted={onDeleted} /> : null}
   </article>
 }
 
@@ -59,6 +97,26 @@ function CatalogSource() {
   return <section className="card source-card">
     <div className="panel-heading"><span className="panel-icon"><ShieldCheck size={20} aria-hidden="true" /></span><h2>Procedencia</h2></div>
     <p>Este catálogo permite explorar propiedades y vehículos de muestra. Las publicaciones nuevas pasan por revisión antes de aparecer aquí.</p>
+  </section>
+}
+
+function LocationPanel({ location }) {
+  if (!location) return null
+  const label = typeof location === 'string'
+    ? location
+    : location.label || [location.address, location.district, location.canton, location.province].filter(Boolean).join(', ')
+  if (!label) return null
+  const query = `${label}, Costa Rica`
+  const encodedQuery = encodeURIComponent(query)
+  return <section className="detail-section location-panel">
+    <div className="panel-heading"><span className="panel-icon"><MapPin size={19} aria-hidden="true" /></span><h2>Ubicación</h2></div>
+    <p className="location-label">{label}</p>
+    <div className="location-map-wrap"><iframe title={`Mapa de ${label}`} loading="lazy" referrerPolicy="no-referrer-when-downgrade" src={`https://www.google.com/maps?q=${encodedQuery}&output=embed`} /></div>
+    <div className="location-actions">
+      <a className="button primary" href={`https://www.waze.com/ul?q=${encodedQuery}&navigate=yes`} target="_blank" rel="noreferrer"><Navigation size={16} aria-hidden="true" /> Ir a Waze</a>
+      <a className="button secondary" href={`https://www.google.com/maps/search/?api=1&query=${encodedQuery}`} target="_blank" rel="noreferrer"><ExternalLink size={16} aria-hidden="true" /> Abrir mapa</a>
+    </div>
+    <small>La ubicación proviene de la fuente publicada y puede ser aproximada. Confirmá el punto exacto antes de visitar el inmueble.</small>
   </section>
 }
 
@@ -124,7 +182,7 @@ export function CatalogPage() {
       <div className="split">
         {items.length ? <section className="card catalog-results">
           <div className="section-heading"><div><h2>{search ? 'Resultados de búsqueda' : 'Bienes disponibles'}</h2>{search ? <p>Resultados para «{search}»</p> : null}</div><span>{items.length} {items.length === 1 ? 'bien' : 'bienes'}</span></div>
-          <div className="asset-list">{items.map(item => <AssetRow asset={item} key={item.id} />)}</div>
+          <div className="asset-list">{items.map(item => <AssetRow asset={item} canDelete={user?.role === 'admin'} onDeleted={catalog.retry} key={item.id} />)}</div>
         </section> : <Empty icon={SearchX} title={category === 'property' && !search ? 'Sin inmuebles en el catálogo' : 'No encontramos bienes'} action={<button className="button secondary" onClick={() => setParams({})}>Ver todos los bienes</button>}>
           {category === 'property' && !search ? 'Podés explorar los vehículos disponibles para la demostración.' : 'Cambiá los filtros o probá con otra búsqueda.'}
         </Empty>}
@@ -176,7 +234,7 @@ export function AssetPage() {
           {demo && <p className="demo-disclosure"><ShieldCheck size={16} aria-hidden="true" /> Catálogo de demostración: algunos datos e imágenes son de muestra.</p>}
           <section className="detail-section"><div className="section-heading"><h2>Descripción</h2></div>{asset.summary ? <p className="detail-description">{asset.summary}</p> : null}</section>
           <AssetSpecifications asset={asset} details={details} />
-          {location ? <section className="detail-section"><div className="panel-heading"><span className="panel-icon"><MapPin size={19} aria-hidden="true" /></span><h2>Ubicación</h2></div><p>{[location.district,location.canton,location.province].filter(Boolean).join(', ')}</p><small>Se muestra una ubicación general; no se publica una dirección exacta.</small></section> : null}
+          <LocationPanel location={location} />
           <div className="detail-tags"><span><Tag size={16} aria-hidden="true" /> {CATEGORY[asset.category] || 'Bien'}</span><span><FileText size={16} aria-hidden="true" /> {sourceState || 'Estado sin confirmar'}</span></div>
           <div className="action-group"><AddToCompare asset={asset} large />{ids.length ? <Link className="button secondary" to="/comparar">Abrir comparador <ArrowRight size={17} aria-hidden="true" /></Link> : null}</div>
         </section>
@@ -196,6 +254,7 @@ export function AssetPage() {
         </section>
         {asset.contactName ? <ContactPanel asset={asset} demo={demo} /> : null}
         {user?.role === 'buyer' && <ScorePanel key={asset.id} assetId={asset.id} />}
+        {user?.role === 'buyer' && <TechnicalPanel key={'technical-' + asset.id} assetId={asset.id} />}
         <PriceHistory key={asset.id} assetId={asset.id} />
         <section className="card total-card">
           <div className="panel-heading"><span className="panel-icon"><Scale size={19} aria-hidden="true" /></span><h2>Desglose de costos</h2></div>

@@ -2,6 +2,9 @@ import {useState} from 'react'
 import {api,uploadPdf} from '../api/client.js'
 import {useRemote} from '../api/useRemote.js'
 import {Loading,PageHeading,Pagination,Problem} from '../components/ui.jsx'
+import {ActionDialog} from '../components/action-dialog.jsx'
+
+const BN_PAGE_SIZE=10
 
 export function ImportReview(){
   const [page,setPage]=useState(1)
@@ -25,6 +28,9 @@ export function ImportReview(){
   const [bnSelected,setBnSelected]=useState(()=>new Set())
   const [bnCategoryTab,setBnCategoryTab]=useState('all')
   const [bnSearch,setBnSearch]=useState('')
+  const [bnPage,setBnPage]=useState(1)
+  const [sourceTab,setSourceTab]=useState('sicop')
+  const [dialog,setDialog]=useState(null)
   const pendingQuery=new URLSearchParams({page:String(page)})
   if(categoryTab!=='all')pendingQuery.set('category',categoryTab)
   if(importSearch.trim())pendingQuery.set('search',importSearch.trim())
@@ -55,7 +61,7 @@ export function ImportReview(){
     finally{setSicopBusy(false)}
   }
   async function scanBn(){
-    setBnBusy(true);setError('');setMessage('');setBnPreview(null);setBnSelected(new Set())
+    setBnBusy(true);setError('');setMessage('');setBnPreview(null);setBnSelected(new Set());setBnPage(1)
     try{setBnPreview(await api('/imports/bn-venta-bienes/preview'))}
     catch(problem){setError(problem.message)}
     finally{setBnBusy(false)}
@@ -87,10 +93,11 @@ export function ImportReview(){
     finally{setBusy(false)}
   }
   function promptReject(id){
-    const reason=window.prompt('Indicá el motivo para desaprobar esta importación:')
-    if(reason===null)return
-    if(!reason.trim()){setError('Escribí un motivo antes de desaprobar la fila.');return}
-    review(id,false,reason.trim())
+    setDialog({title:'Motivo para desaprobar',message:'Indicá el motivo para desaprobar esta importación.',inputLabel:'Motivo',confirmLabel:'Desaprobar',onConfirm:reason=>{
+      setDialog(null)
+      if(!reason.trim()){setError('Escribí un motivo antes de desaprobar la fila.');return}
+      review(id,false,reason.trim())
+    }})
   }
   const bnVisibleItems=(bnPreview?.items||[]).filter(item=>{
     const matchesCategory=bnCategoryTab==='all'||item.category===bnCategoryTab
@@ -98,9 +105,12 @@ export function ImportReview(){
     const text=[item.title,item.location,item.typeLabel,item.code,item.year].filter(Boolean).join(' ').toLocaleLowerCase('es-CR')
     return matchesCategory&&(!query||text.includes(query))
   })
-  const bnVisibleImportable=bnVisibleItems.filter(item=>item.canImport)
+  const bnPageCount=Math.max(1,Math.ceil(bnVisibleItems.length/BN_PAGE_SIZE))
+  const currentBnPage=Math.min(bnPage,bnPageCount)
+  const bnPageItems=bnVisibleItems.slice((currentBnPage-1)*BN_PAGE_SIZE,currentBnPage*BN_PAGE_SIZE)
+  const bnPageImportable=bnPageItems.filter(item=>item.canImport)
   function selectVisibleBn(checked){
-    setBnSelected(current=>{const next=new Set(current);bnVisibleImportable.forEach(item=>checked?next.add(item.sourceUrl):next.delete(item.sourceUrl));return next})
+    setBnSelected(current=>{const next=new Set(current);bnPageImportable.forEach(item=>checked?next.add(item.sourceUrl):next.delete(item.sourceUrl));return next})
   }
   function toggleImport(id,checked){
     if(checked&&!selectedImports.has(id)&&selectedImports.size>=100){setError('Podés seleccionar hasta 100 filas por operación.');return}
@@ -125,28 +135,42 @@ export function ImportReview(){
     finally{setBusy(false)}
   }
   async function approveAll(){
-    if(!window.confirm("Se publicaran todas las filas pendientes que no coincidan con un bien existente. Continuar?"))return
+    setDialog({title:'Publicar importaciones pendientes',message:'Se publicarán todas las filas pendientes que no coincidan con un bien existente. ¿Querés continuar?',confirmLabel:'Publicar todo',onConfirm:()=>{setDialog(null);runApproveAll()}})
+  }
+  async function runApproveAll(){
     setBusy(true);setError('');setMessage('')
     try{showBulkResult(await api('/imports/approve-all',{method:'POST',body:{}}))}
     catch(problem){setError(problem.message)}
     finally{setBusy(false)}
   }
   async function rejectAll(){
-    const reason=window.prompt('Indicá el motivo común para desaprobar todas las importaciones pendientes:')
-    if(reason===null)return
-    if(!reason.trim()){setError('Escribí un motivo antes de desaprobar las importaciones.');return}
-    const count=pendingSummary.data?.all??'todas las'
-    if(!window.confirm(`Se desaprobarán ${count} importaciones pendientes de todas las categorías y páginas. Esta acción no las publicará. ¿Continuar?`))return
+    setDialog({title:'Motivo para desaprobar importaciones',message:'Indicá el motivo común para desaprobar todas las importaciones pendientes.',inputLabel:'Motivo',confirmLabel:'Continuar',onConfirm:reason=>{
+      setDialog(null)
+      if(!reason.trim()){setError('Escribí un motivo antes de desaprobar las importaciones.');return}
+      const count=pendingSummary.data?.all??'todas las'
+      setDialog({title:'Confirmar desaprobación masiva',message:`Se desaprobarán ${count} importaciones pendientes de todas las categorías y páginas. Esta acción no las publicará. ¿Querés continuar?`,confirmLabel:'Desaprobar todo',danger:true,onConfirm:()=>{setDialog(null);runRejectAll(reason.trim())}})
+    }})
+  }
+  async function runRejectAll(reason){
     setBusy(true);setError('');setMessage('')
     try{
-      const result=await api('/imports/reject-all',{method:'POST',body:{reason:reason.trim()}})
+      const result=await api('/imports/reject-all',{method:'POST',body:{reason}})
       setMessage(`${result.rejectedCount} importación(es) desaprobada(s).`)
       setSelectedImports(new Set());setPage(1);setHistoryPage(1);pending.retry();pendingSummary.retry();history.retry()
     }catch(problem){setError(problem.message)}
     finally{setBusy(false)}
   }
   return <><PageHeading title="Importación y revisión">El CSV se valida y queda pendiente de aprobación antes de publicarse.</PageHeading>
-    <section className="card form-card stack">
+    {dialog ? <ActionDialog {...dialog} onCancel={()=>setDialog(null)} /> : null}
+    <div className="import-tabs" role="tablist" aria-label="Fuentes de remates">
+      <button type="button" role="tab" id="source-tab-sicop" aria-controls="source-panel-sicop"
+        aria-selected={sourceTab==='sicop'} className={sourceTab==='sicop'?'import-tab active':'import-tab'}
+        onClick={()=>setSourceTab('sicop')}>SICOP</button>
+      <button type="button" role="tab" id="source-tab-bn" aria-controls="source-panel-bn"
+        aria-selected={sourceTab==='bn'} className={sourceTab==='bn'?'import-tab active':'import-tab'}
+        onClick={()=>setSourceTab('bn')}>BN Venta de Bienes</button>
+    </div>
+    {sourceTab==='sicop'&&<section className="card form-card stack" id="source-panel-sicop" role="tabpanel" aria-labelledby="source-tab-sicop">
       <h2>Remates públicos de SICOP</h2>
       <p>Consulta el archivo mensual de datos abiertos y muestra procedimientos de remate aún vigentes para revisión interna.</p>
       <small>La consulta no crea anuncios ni descarga fotos. Abrí el cartel en SICOP para confirmar el bien individual, precio, estado, imágenes y condiciones antes de preparar una ficha.</small>
@@ -167,8 +191,8 @@ export function ImportReview(){
         </article>)}
         <a href={sicopPreview.sourceUrl} target="_blank" rel="noreferrer">Ver descargas del Observatorio</a>
       </div>}
-    </section>
-    <section className="card form-card stack">
+    </section>}
+    {sourceTab==='bn'&&<section className="card form-card stack" id="source-panel-bn" role="tabpanel" aria-labelledby="source-tab-bn">
       <h2>Catálogo BN Venta de Bienes</h2>
       <p>Consulta las propiedades y los vehículos publicados en el sitio oficial del Banco Nacional y prepara su importación para revisión.</p>
       <small>Al importar se guarda localmente la foto principal de cada bien seleccionado (sin datos de contacto). Los bienes quedan pendientes de aprobación fila por fila antes de aparecer en el catálogo.</small>
@@ -184,24 +208,25 @@ export function ImportReview(){
               const count=tab==='all'?bnPreview.items.length:bnPreview.items.filter(item=>item.category===tab).length
               return <button type="button" role="tab" id={`bn-tab-${tab}`} aria-controls="bn-catalog-panel" key={tab}
                 aria-selected={bnCategoryTab===tab} className={bnCategoryTab===tab?'import-tab active':'import-tab'}
-                onClick={()=>setBnCategoryTab(tab)}>{label}<span className="import-tab-count">{count}</span></button>
+                onClick={()=>{setBnCategoryTab(tab);setBnPage(1)}}>{label}<span className="import-tab-count">{count}</span></button>
             })}
           </div>
           <div className="import-review-results" role="tabpanel" id="bn-catalog-panel" aria-labelledby={`bn-tab-${bnCategoryTab}`}>
             <label className="field import-search"><span>Buscar bienes</span>
-              <input type="search" maxLength={120} value={bnSearch} placeholder="Nombre, ubicacion, codigo o ano" onChange={event=>setBnSearch(event.target.value)}/>
+              <input type="search" maxLength={120} value={bnSearch} placeholder="Nombre, ubicacion, codigo o ano" onChange={event=>{setBnSearch(event.target.value);setBnPage(1)}}/>
             </label>
             <div className="import-table-toolbar">
-              <label className="check-field"><input type="checkbox" disabled={bnVisibleImportable.length===0}
-                checked={bnVisibleImportable.length>0&&bnVisibleImportable.every(item=>bnSelected.has(item.sourceUrl))}
-                onChange={event=>selectVisibleBn(event.target.checked)}/> Seleccionar importables mostrados</label>
+              <label className="check-field"><input type="checkbox" disabled={bnPageImportable.length===0}
+                checked={bnPageImportable.length>0&&bnPageImportable.every(item=>bnSelected.has(item.sourceUrl))}
+                onChange={event=>selectVisibleBn(event.target.checked)}/> Seleccionar importables de esta pÃ¡gina</label>
               <div className="action-group"><span className="import-selection-count">{bnSelected.size} seleccionado(s)</span>
                 <button type="button" className="button primary" disabled={bnImporting||bnSelected.size===0} onClick={importBn}>
                   {bnImporting?'Importando?':`Importar seleccionados (${bnSelected.size})`}</button></div>
             </div>
-            {bnVisibleItems.length===0?<p className="import-empty">No hay bienes que coincidan con estos filtros.</p>:<div className="import-table-scroll">
+            {bnVisibleItems.length===0?<p className="import-empty">No hay bienes que coincidan con estos filtros.</p>:<>
+            <div className="import-table-scroll">
               <table className="import-table bn-import-table"><thead><tr><th scope="col"><span className="sr-only">Seleccionar</span></th><th scope="col">Bien</th><th scope="col">Categor?a</th><th scope="col">Ubicaci?n y datos</th><th scope="col">Precio</th><th scope="col">Fotos</th><th scope="col">Estado</th><th scope="col">Fuente</th></tr></thead>
-                <tbody>{bnVisibleItems.map(item=><tr key={item.sourceUrl}>
+                <tbody>{bnPageItems.map(item=><tr key={item.sourceUrl}>
                   <td><input type="checkbox" aria-label={`Incluir ${item.title} en la importaci?n`} disabled={!item.canImport} checked={bnSelected.has(item.sourceUrl)}
                     onChange={event=>toggleBn(item.sourceUrl,event.target.checked)}/></td>
                   <td className="import-item-cell"><details><summary>{item.title}</summary><div className="import-row-details">
@@ -215,11 +240,13 @@ export function ImportReview(){
                   <td>{item.canImport?'Importable':'Falta precio'}</td><td><a href={item.sourceUrl} target="_blank" rel="noreferrer">Ficha BN</a></td>
                 </tr>)}</tbody>
               </table>
-            </div>}
+            </div>
+            <Pagination page={currentBnPage} nextPage={currentBnPage<bnPageCount?currentBnPage+1:null} onChange={setBnPage}/>
+            </>}
           </div>
         </>}
       </div>}
-    </section>
+    </section>}
     <form className="card form-card stack" onSubmit={submit}>
       <label className="field">Nombre de la fuente<input required maxLength={120} value={sourceName} onChange={e=>setSourceName(e.target.value)}/></label>
       <label className="field">Seleccionar archivo CSV<input type="file" accept=".csv,text/csv" onChange={loadCsv}/></label>
@@ -278,7 +305,9 @@ export function ImportReview(){
       <small className="import-review-note">Las filas aprobadas se publican en el catálogo. Las posibles coincidencias se omiten para revisión individual.</small>
     </section>
     {!pending.pending&&!pending.error&&<Pagination page={page} nextPage={pending.data.nextPage} onChange={setPage}/>}
-    <h2>Importaciones recientes</h2>
+    <details className="card import-history-panel">
+      <summary className="import-history-summary"><span>Importaciones recientes</span><small>Consultar historial</small></summary>
+      <div className="stack">
     {history.pending?<Loading label="Cargando historial"/>:history.error?<Problem error={history.error} retry={history.retry}/>:history.data.items.length===0?<p>Aún no hay importaciones registradas.</p>:history.data.items.map(batch=>
       <article className="card form-card stack" key={batch.id}>
         <h3>{batch.sourceName}</h3>
@@ -300,7 +329,8 @@ export function ImportReview(){
             {item.reviewNote&&<p>Motivo registrado: {item.reviewNote}</p>}
           </div>)}</div>}
       </article>)}
-    {!history.pending&&!history.error&&<Pagination page={historyPage} nextPage={history.data.nextPage} onChange={setHistoryPage}/>}
+    {!history.pending&&!history.error&&<Pagination page={historyPage} nextPage={history.data.nextPage} onChange={setHistoryPage}/>}</div>
+    </details>
   </>
 }
 

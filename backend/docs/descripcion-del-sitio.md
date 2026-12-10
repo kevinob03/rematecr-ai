@@ -27,7 +27,7 @@ La plataforma ayuda a ordenar la información disponible. No participa en la puj
 
 ## Procedencia de la información
 
-La demostración inicial contiene dos vehículos ficticios tomados del ejemplo de la propuesta RemateCR AI v0.2. Los precios y gastos de esos casos no son anuncios reales. El catálogo de inmuebles permanece vacío hasta que se autoricen datos para cargar.
+La demostración local inicia sin bienes ficticios. El catálogo permanece vacío hasta que se autoricen datos para cargar mediante importación o publicaciones revisadas.
 
 En la versión propuesta, el equipo incorporará información desde anuncios o archivos cuyo uso esté autorizado. Antes de publicar una ficha, una persona revisará el contenido y conservará su fuente y fecha de comprobación. Un documento sin aprobación no se utiliza para responder consultas. Las fuentes concretas de anuncios todavía deben seleccionarse y autorizarse.
 

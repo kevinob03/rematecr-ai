@@ -51,6 +51,47 @@ function cleanText(value, maxLength = 700) {
     .slice(0, maxLength);
 }
 
+function normalizeWords(value) {
+  return cleanText(value, 240)
+    .toLocaleLowerCase('es-CR')
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+}
+
+function titleCase(value) {
+  return cleanText(value, 240)
+    .toLocaleLowerCase('es-CR')
+    .replace(/(^|[\s-])(\p{L})/gu, (_, separator, letter) => separator + letter.toLocaleUpperCase('es-CR'));
+}
+
+function removeListingCode(title) {
+  return cleanText(String(title ?? '')
+    .replace(/\s*\(?\b(?:VB\d{1,6}|\d{3,6}-\d{1,2})\b\)?/giu, ' ')
+    .replace(/\s+/g, ' '), 180);
+}
+
+function buildNaturalPropertyTitle(rawTitle, typeLabel, location) {
+  const cleanedTitle = removeListingCode(rawTitle);
+  if (!location) return cleanedTitle || 'Propiedad sin ubicación';
+
+  const label = typeLabel || 'Propiedad';
+  const titleWords = normalizeWords(cleanedTitle);
+  const labelWords = normalizeWords(label);
+  const locationWords = new Set(normalizeWords(location));
+  const startsWithLabel = labelWords.length > 0 && labelWords.every((word, index) => titleWords[index] === word);
+  const remainder = startsWithLabel ? titleWords.slice(labelWords.length) : [];
+  const isGeneric = startsWithLabel && remainder.every((word) => locationWords.has(word));
+  const naturalLabel = label.toLocaleLowerCase('es-CR') === 'inmobiliario' ? 'Propiedad' : label;
+
+  return isGeneric
+    ? `${naturalLabel} en ${titleCase(location)}`
+    : cleanedTitle || `${naturalLabel} en ${titleCase(location)}`;
+}
+
 export function parseColonesAmount(value) {
   const raw = String(value ?? '').replace(/[^\d.,]/g, '');
   if (!raw) return null;
@@ -104,7 +145,7 @@ function extractCode($card, title, sourceUrl) {
     .replace(/^c[oó]digo\s*:\s*/i, '')
     .trim();
   if (labelled) return labelled;
-  const inTitle = title.match(/\(([^)]+)\)\s*$/)?.[1];
+  const inTitle = title.match(/\b((?:VB\d{1,6}|\d{3,6}-\d{1,2}))\b/iu)?.[1];
   if (inTitle) return cleanText(inTitle, 64);
   let slug = '';
   try { slug = decodeURIComponent(new URL(sourceUrl).pathname.split('/').filter(Boolean).at(-1) ?? ''); }
@@ -172,7 +213,7 @@ function parseCard($, card, source) {
 
   const item = {
     code: extractCode($card, title, sourceUrl),
-    title,
+    title: source.category === 'property' ? buildNaturalPropertyTitle(title, typeLabel, location) : removeListingCode(title),
     category: source.category,
     typeLabel: typeLabel || (source.category === 'vehicle' ? 'Vehículo' : ''),
     brand: brand || undefined,

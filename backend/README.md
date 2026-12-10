@@ -4,7 +4,7 @@ El checklist de lo implementado y lo pendiente está en [Estado del proyecto](do
 
 Proyecto Full Stack de FWD Costa Rica para consultar y evaluar bienes en remate y adjudicados. El catálogo, el simulador de costos y el CRM de seguimiento forman parte de la misma aplicación.
 
-La aplicación local incluye catálogo y ficha con procedencia, inicio y cierre de sesión, comparador de costos, solicitudes de seguimiento y auditoría agregada. La demostración incluye 12 propiedades y 12 vehículos ficticios con fichas detalladas. No son bienes reales.
+La aplicación local incluye catálogo y ficha con procedencia, inicio y cierre de sesión, comparador de costos, solicitudes de seguimiento y auditoría agregada. El catálogo de la demostración inicia vacío para recibir datos autorizados mediante importación o publicaciones revisadas.
 
 Los accesos y decisiones que requieren intervención de Kevin se registran en [Tareas manuales](docs/tareas-manuales.md).
 
@@ -37,7 +37,7 @@ En la terminal del frontend:
 ```powershell
 npm run dev
 ```
-Abrí **http://127.0.0.1:5173**. Vite reenvía la API al puerto 4310. La primera ejecución prepara PostgreSQL embebido y carga las cuentas y bienes ficticios. Los datos locales se conservan en `backend/.local/postgres`.
+Abrí **http://127.0.0.1:5173**. Vite reenvía la API al puerto 4310. La primera ejecución prepara PostgreSQL embebido y carga las cuentas ficticias, sin bienes de catálogo. Los datos locales se conservan en `backend/.local/postgres`.
 
 Para servir los archivos compilados desde Express, detené primero la sesión de desarrollo. Ejecutá desde las carpetas correspondientes:
 
@@ -63,12 +63,12 @@ Para retomar el proyecto desde otra computadora, seguí [Continuar en casa](docs
 
 | Cuenta de demostración | Qué permite revisar |
 | --- | --- |
-| `comprador@example.test` | Comparar los vehículos, registrar una solicitud y consultar su estado. |
+| `comprador@example.test` | Revisar el catálogo vacío, preferencias, importaciones publicadas y solicitudes de seguimiento. |
 | `comprador2@example.test` | Comprobar la separación entre solicitudes de distintos compradores. |
 | `admin@example.test` | Consultar el tablero, cambiar etapas y revisar el resumen de auditoría. |
 | `auditor@example.test` | Leer las cantidades agregadas por etapa. |
 
-En el comparador, los dos costos son ₡5.700.000 y ₡5.400.000. Al borrar la partida de reparaciones del vehículo A, el subtotal conocido es ₡4.500.000 y el total figura como pendiente. Si escribís cero en esa partida, el total conocido es ₡4.500.000.
+El comparador requiere dos bienes publicados. En una demostración nueva, primero cargá bienes autorizados o publicaciones de prueba desde la pantalla correspondiente.
 
 En el catálogo podés filtrar por precio publicado y categoría. El comprador puede guardar una ficha en **Favoritos** y usar **Buscar con IA** cuando el proveedor esté habilitado. AG-01 interpreta la consulta y el catálogo aplica los filtros con parámetros SQL.
 
