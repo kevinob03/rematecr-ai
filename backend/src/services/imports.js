@@ -59,7 +59,12 @@ export function createImportService(model,{imageStorage}={}){
         const supplied=detailsByRowNumber?.[rowNumber]||{};
         const description=typeof supplied.description==='string'?supplied.description.trim().slice(0,30000):'';
         const sourceDetails={};
-        for(const key of ['informativeValue','appraisedValue','discountPercent','folioReference','location']){
+        for(const key of [
+          'informativeValue','appraisedValue','discountPercent','folioReference','location',
+          'propertyType','propertyTypeLabel','landAreaM2','constructionAreaM2','condition',
+          'constructionCondition','constructionConditionScope','make','model','year','mileageKm',
+          'descriptionFindings','financialNotes','sourceEvidence','extractionMethod',
+        ]){
           const value=supplied[key];
           if(value!==undefined&&value!==null)sourceDetails[key]=value;
         }

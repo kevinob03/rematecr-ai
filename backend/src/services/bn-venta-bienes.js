@@ -112,7 +112,138 @@ export function parsePriceColones(value) {
   return amount===null?null:Math.round(amount);
 }
 
-export function parseBnDetailPage(html) {
+function parseLocalizedMeasure(value) {
+  const match = String(value ?? '').match(/[+-]?\d[\d.,]*/);
+  if (!match) return null;
+  const parsed = parseColonesAmount(match[0]);
+  return parsed !== null && parsed > 0 ? parsed : null;
+}
+
+function fieldEvidence(status, value, quote, extra = {}) {
+  return {
+    status,
+    value: value ?? null,
+    ...(quote ? {quote: cleanText(quote, 600)} : {}),
+    ...extra,
+  };
+}
+
+function readPropertyType(typeLabel, title) {
+  const raw = cleanText(typeLabel, 100);
+  const fromTitle = cleanText(title, 180).match(/^(finca|vivienda|casa|apartamento|lote|terreno|local comercial|bodega)\b/i)?.[1];
+  const label = raw && !/^inmobiliario$/i.test(raw) ? raw : (fromTitle || raw);
+  if (!label) return {};
+  const normalized = normalizeWords(label).join(' ');
+  const values = [
+    [/^(finca|fincas)$/, 'farm'],
+    [/^(vivienda|casa|casas)$/, 'house'],
+    [/^(apartamento|apartamentos)$/, 'apartment'],
+    [/^(lote|lotes|terreno|terrenos)$/, 'land'],
+    [/^(local comercial|comercial|bodega)$/, 'commercial'],
+  ];
+  return {
+    propertyType: values.find(([pattern]) => pattern.test(normalized))?.[1] || 'other',
+    propertyTypeLabel: label,
+  };
+}
+
+function extractDescriptionFindings(description, category) {
+  const rules = category === 'property' ? [
+    ['easements', /(?:servidumbre|grav[aá]men|afectaci[oó]n)/i, 'Servidumbres o gravámenes mencionados'],
+    ['boundary_work', /(?:demarcad[oa] de linderos|levantado de cercas|linderos.{0,80}(?:no est[aá]n bien definidos|no se ubican)|colindantes.{0,80}(?:no est[aá]n bien definidos|no se ubican))/i, 'Linderos o cercas requieren verificación'],
+    ['utilities', /(?:no tiene|no cuenta con|carece de).{0,70}(?:servicios p[uú]blicos|agua|electricidad|electricidad|servicio el[eé]ctrico)/i, 'Servicios públicos por verificar o conectar'],
+    ['occupancy', /(?:no cuenta con toma de posesi[oó]n|se encuentra ocupad[ao]|desaloj[oa])/i, 'Ocupación o toma de posesión requiere gestión'],
+    ['environmental', /(?:descarg\w*.{0,100}(?:l[ií]quid|residual).{0,100}r[ií]o|ductos.{0,140}r[ií]o)/i, 'La ficha informa una situación ambiental que requiere revisión'],
+    ['repairs', /(?:mal estado de mantenimiento|requiere.{0,40}(?:reparaci[oó]n|mantenimiento)|trabajo de reparaci[oó]n)/i, 'La descripción señala mantenimiento o reparaciones'],
+  ] : [
+    ['engine_unverified', /(?:no se pudo|no fue posible|no se logr[oó]) comprobar.{0,100}(?:funcionamiento|motor)|(?:motor).{0,100}(?:no se pudo|no fue posible).{0,70}(?:comprobar|verificar|arrancar)/i, 'No se pudo verificar el funcionamiento del motor'],
+    ['mileage_unverified', /(?:no se pudo|no fue posible).{0,180}(?:lectura del kilometraje|leer el kilometraje|kilometraje)/i, 'La ficha indica que no se pudo verificar la lectura del kilometraje'],
+    ['inspection_expired', /(?:revisi[oó]n t[eé]cnica|RTV).{0,80}(?:vencid[ao]|pendiente)/i, 'La revisión técnica figura vencida o pendiente'],
+    ['repairs', /(?:mal estado|dañad[ao]s?|defectuos[ao]s?|golpes?|rayones?|requiere.{0,40}(?:reparaci[oó]n|mantenimiento))/i, 'La descripción reporta daños o mantenimiento pendiente'],
+    ['not_tested', /no se realizaron pruebas.{0,100}(?:mec[aá]nic|el[eé]ctric|electr[oó]nic|ingenier)/i, 'La ficha indica que no se realizaron pruebas técnicas'],
+  ];
+  const sentences = String(description ?? '').split(/(?<=[.!?])\s+|\n+/).map(sentence => sentence.trim()).filter(Boolean);
+  const findings = [];
+  for (const [id, pattern, label] of rules) {
+    const sentence = sentences.find(part => pattern.test(part));
+    if (!sentence) continue;
+    findings.push({id, label, quote: cleanText(sentence, 450)});
+  }
+  return findings;
+}
+
+function extractFinancialNotes(description) {
+  const rules = [
+    ['transfer_stamps', 'Timbres de traspaso', /timbres de traspaso\s*(?::|por concepto de)?\s*(?:₡|¢)\s*([\d.,]*\d)/gi],
+    ['mortgage_stamps', 'Timbres de hipoteca', /timbres de hipoteca\s*(?::|por concepto de)?\s*(?:₡|¢)\s*([\d.,]*\d)/gi],
+    ['life_insurance', 'Póliza o prima de vida', /(?:p[oó]liza de vida|prima anual)[^.;\n]{0,160}?(?:monto aproximado\s*:?\s*(?:de\s*)?|es de\s*)(?:₡|¢)\s*([\d.,]*\d)/gi],
+    ['monthly_payment', 'Cuota mensual aproximada', /cuota aproximada de\s*(?:₡|¢)\s*([\d.,]*\d)[^.;\n]{0,40}(?:por mes|mensual)/gi],
+  ];
+  const notes = [];
+  const source = String(description ?? '');
+  for (const [id, label, pattern] of rules) {
+    for (const match of source.matchAll(pattern)) {
+      const amount = parseColonesAmount(match[1].replace(/[.,]+$/, ''));
+      if (amount === null) continue;
+      const previousSentence = [...source.slice(0, match.index).matchAll(/[.!?]\s+(?=[A-ZÁÉÍÓÚÑ¿])/g)].at(-1);
+      const start = Math.max(source.lastIndexOf('\n', match.index) + 1, previousSentence ? previousSentence.index + previousSentence[0].length : 0);
+      const tail = source.slice(match.index + match[0].length);
+      const nextSentence = tail.match(/[.!?]\s+(?=[A-ZÁÉÍÓÚÑ¿])/);
+      const lineBreak = tail.indexOf('\n');
+      const endOffset = [nextSentence ? nextSentence.index + 1 : -1, lineBreak].filter(index => index >= 0).reduce((earliest, index) => Math.min(earliest, index), tail.length);
+      const end = match.index + match[0].length + endOffset;
+      const quote = cleanText(source.slice(start, end), 600);
+      const isMonthly = id === 'monthly_payment';
+      const isEstimate = /aproximad[oa]|puede variar|podr[aá] variar/i.test(quote);
+      notes.push({
+        id: `${id}_${notes.length + 1}`,
+        label,
+        amount,
+        currency: 'CRC',
+        frequency: isMonthly ? 'monthly' : id === 'life_insurance' ? 'annual' : 'one_time',
+        includedInAcquisitionTotal: false,
+        status: isEstimate ? 'approximate' : 'conditional',
+        note: 'No se suma al costo total automático: verificar monto, vigencia y si aplica al comprador.',
+        quote,
+      });
+    }
+  }
+  const unique = new Map(notes.map(note => [`${note.label}:${note.amount}:${note.quote}`, note]));
+  return [...unique.values()].slice(0, 12);
+}
+
+function extractVehicleCondition(description) {
+  const match = String(description ?? '').match(/(?:estado general del veh[ií]culo|estado general del automotor)\s*(?:es|:)?\s*(muy bueno|bueno|regular|malo|deficiente)/i);
+  if (!match) return null;
+  const value = /^(muy bueno|bueno)$/i.test(match[1]) ? 'good'
+    : /^regular$/i.test(match[1]) ? 'fair' : 'needs_repairs';
+  return {value, quote: cleanText(match[0], 250)};
+}
+
+function readLocation($) {
+  const fields = {};
+  const container = $('.bnv_ct_dr').first();
+  let address;
+  for (const [selector, key, pattern] of [
+    ['.bnv_txt_ubi_inter', 'address', /direcci[oó]n inmueble\s*:\s*(.+)/i],
+    ['.bnv_txt_ubi_inter', 'province', /provincia\s*:\s*(.+)/i],
+    ['.bnv_txt_ubi_inter', 'canton', /cant[oó]n\s*:\s*(.+)/i],
+    ['.bnv_txt_ubi_inter', 'district', /distrito\s*:\s*(.+)/i],
+  ]) {
+    const value = container.find(selector).toArray().map(node => cleanText($(node).text(), key === 'address' ? 300 : 120))
+      .map(text => text.match(pattern)?.[1]?.trim()).find(Boolean);
+    if (value && key === 'address') address = value;
+    else if (value) fields[key] = value;
+  }
+  const label = [address, fields.district, fields.canton, fields.province].filter(Boolean).join(', ');
+  return {
+    ...(address ? {address} : {}),
+    ...fields,
+    ...(label ? {label} : {}),
+  };
+}
+
+export function parseBnDetailPage(html, {category, title = '', typeLabel = '', sourceUrl = '', extractedAt = new Date().toISOString()} = {}) {
   const $=load(String(html??''));
   const descriptionNode=$('.bnv_des_info_inter').first();
   const rawDescription=descriptionNode.html()||'';
@@ -124,13 +255,95 @@ export function parseBnDetailPage(html) {
     .slice(0,30000);
   const folioReference=cleanText($('.bnv_txt_folio_interna').first().text(),120)
     .replace(/^folio real\s*:\s*/i,'').trim();
-  return {
+  const details = {};
+  const evidence = {};
+  const pageTitle = cleanText($('.bnv_contenedor h3, .bnv_intro_left h3, h1').first().text() || title, 180);
+  const detailType = category === 'property' ? readPropertyType(typeLabel, pageTitle || title) : {};
+  if (detailType.propertyType) {
+    Object.assign(details, detailType);
+    evidence.propertyType = fieldEvidence('reported', detailType.propertyType, detailType.propertyTypeLabel, {label: detailType.propertyTypeLabel});
+  } else if (category === 'property') {
+    evidence.propertyType = fieldEvidence('not_reported', null);
+  }
+
+  const areaEntries = [];
+  $('.bnv_col_espe').each((_, node) => {
+    const $entry = $(node);
+    const label = cleanText($entry.find('.bnv_txt_espe').first().text(), 80);
+    const rawValue = cleanText($entry.find('.bnv_txt_esp_no').first().text(), 80);
+    if (label) areaEntries.push({label, rawValue, value: parseLocalizedMeasure(rawValue)});
+  });
+  if (category === 'property') {
+    const land = areaEntries.find(entry => /área\s+(?:del\s+)?terreno/i.test(entry.label));
+    const construction = areaEntries.find(entry => /área\s+(?:de\s+)?construcción/i.test(entry.label));
+    details.landAreaM2 = land?.value ?? undefined;
+    details.constructionAreaM2 = construction?.value ?? undefined;
+    evidence.landAreaM2 = fieldEvidence(land?.value ? 'reported' : 'not_reported', land?.value, land ? `${land.rawValue} ${land.label}` : undefined, {unit: 'm²'});
+    evidence.constructionAreaM2 = fieldEvidence(construction?.value ? 'reported' : 'not_reported', construction?.value, construction ? `${construction.rawValue} ${construction.label}` : undefined, {unit: 'm²'});
+  }
+
+  const location = readLocation($);
+  if (Object.keys(location).length) {
+    details.location = location;
+    evidence.location = fieldEvidence('reported', location, Object.entries(location).map(([key, value]) => `${key}: ${value}`).join('; '));
+  } else {
+    evidence.location = fieldEvidence('not_reported', null);
+  }
+
+  if (category === 'vehicle') {
+    const folioText = cleanText($('.bnv_txt_folio_interna').first().text(), 180);
+    const brand = folioText.match(/marca\s*:\s*([^|,]+)/i)?.[1]?.trim();
+    const model = description.match(/\bestilo\s+([^,.;]+)/i)?.[1]?.trim();
+    const yearMatch = description.match(/\ba[ñn]o\s*(?:de\s*)?(?:fabricaci[oó]n\s*)?[:#]?\s*(19\d{2}|20\d{2})\b/i);
+    const mileageMatch = description.match(/(?:kilometraje|od[oó]metro)(?:\s+(?:registrado|indicado|de ingreso|del veh[ií]culo))?\s*(?::|=|\b(?:es|era|fue|marcaba|marca|registra|registr[oó]|indica)\b)\s*(\d[\d.,]*)\s*(?:km|kil[oó]metros)?/i);
+    const mileage = mileageMatch ? parseLocalizedMeasure(mileageMatch[1]) : null;
+    const condition = extractVehicleCondition(description);
+    if (brand) details.make = cleanText(brand, 80);
+    if (model) details.model = cleanText(model, 100);
+    if (yearMatch) details.year = Number(yearMatch[1]);
+    if (mileage) details.mileageKm = mileage;
+    if (condition) details.condition = condition.value;
+    evidence.make = fieldEvidence(brand ? 'reported' : 'not_reported', details.make, brand);
+    evidence.model = fieldEvidence(model ? 'reported' : 'not_reported', details.model, model);
+    evidence.year = fieldEvidence(yearMatch ? 'reported' : 'not_reported', details.year, yearMatch?.[0]);
+    evidence.mileageKm = fieldEvidence(mileage ? 'reported' : 'not_reported', mileage, mileageMatch?.[0], {unit: 'km'});
+    evidence.condition = fieldEvidence(condition ? 'reported' : 'not_reported', condition?.value, condition?.quote);
+  }
+
+  if (category === 'property') {
+    const poorConstruction = description.match(/(?:construcciones?|edificaciones?).{0,100}mal estado de mantenimiento|mal estado de mantenimiento.{0,100}(?:construcciones?|edificaciones?)/i);
+    if (poorConstruction) {
+      details.constructionCondition = 'poor';
+      details.constructionConditionScope = 'construcciones';
+      evidence.constructionCondition = fieldEvidence('reported', 'poor', poorConstruction[0], {scope: 'construcciones'});
+    } else {
+      evidence.constructionCondition = fieldEvidence('not_reported', null);
+    }
+    evidence.condition = fieldEvidence('not_reported', null);
+  }
+
+  const descriptionFindings = extractDescriptionFindings(description, category);
+  if (descriptionFindings.length) details.descriptionFindings = descriptionFindings;
+  const financialNotes = extractFinancialNotes(description);
+  if (financialNotes.length) details.financialNotes = financialNotes;
+  const result = {
     description,
     informativeValue:parseColonesAmount($('.bnv_precio_interna').first().text()),
     appraisedValue:parseColonesAmount($('.bnv_txt_avaluo_inter').first().text()),
     discountPercent:parseDiscount($('.bnv_tag_descuento_inte').first().text()),
     folioReference:folioReference||undefined,
+    ...details,
+    sourceEvidence: {
+      schemaVersion: 'bn-detail-evidence-v1',
+      sourceUrl: sourceUrl || undefined,
+      extractedAt,
+      fields: evidence,
+      financialNotes: financialNotes.map(note => ({
+        status: note.status, label: note.label, amount: note.amount, currency: note.currency, quote: note.quote,
+      })),
+    },
   };
+  return result;
 }
 
 function parseDiscount(value) {
@@ -418,7 +631,13 @@ export function createBnVentaBienesService({fetchImpl = globalThis.fetch, clock 
       const details=[];
       for(const item of items){
         const html=await fetchPage(item.sourceUrl);
-        const parsed=parseBnDetailPage(html);
+        const parsed=parseBnDetailPage(html, {
+          category: item.category,
+          title: item.title,
+          typeLabel: item.typeLabel,
+          sourceUrl: item.sourceUrl,
+          extractedAt: clock().toISOString(),
+        });
         if(!parsed.description){
           throw new AppError(502,'BN_DETAIL_INCOMPLETE','No se pudo extraer la descripción completa de una ficha BN. No se importó el lote; intentá de nuevo.');
         }

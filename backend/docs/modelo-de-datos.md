@@ -58,7 +58,7 @@ erDiagram
 | `crm_stages` | Catálogo de etapas del CRM. | PK `id`. |
 | `crm_requests` | Solicitud de seguimiento de un comprador sobre un bien. | PK `id`; FK `user_id`, `asset_id`, `stage`. |
 | `crm_stage_history` | Historial de cambios de etapa y actor. | PK `id`; FK `request_id`, `stage`, `actor_id`. |
-| `ai_executions` | Bitácora técnica de agente, proveedor, modelo y resultado. | PK `id`; FK `user_id`; `agent_code` limitado a AG-01…AG-08. |
+| `ai_executions` | Bitácora técnica de agente, proveedor, modelo y resultado. | PK `id`; FK `user_id`; `agent_code` limitado por formato a AG-01…AG-12; AG-10…AG-12 están reservados. |
 | `buyer_preferences` | Preferencias de categoría, presupuesto y alertas. | PK/FK `user_id`. |
 | `buyer_interests` | Categorías de interés del comprador. | Relación con `user_id`; clave compuesta definida en migración 006. |
 | `asset_price_events` | Historial de precios observados por bien. | PK `id`; FK `asset_id`. |

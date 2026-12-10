@@ -11,9 +11,9 @@ RemateCR debe coordinar varios agentes especializados desde un orquestador. El c
 | Agente | Responsabilidad | Estado en el proyecto |
 | --- | --- | --- |
 | Financiero | Presupuesto, costo total, riesgos económicos y viabilidad preliminar. | AG-06 existe; falta ampliar el uso de preferencias del comprador. |
-| Técnico | Ventajas, riesgos, condición, ubicación, kilometraje, características y datos faltantes. | AG-09 inicial implementado con reglas y evidencia de la ficha. |
+| Técnico | Ventajas, riesgos, condición, ubicación, kilometraje, características y datos faltantes. | AG-09 implementado con reglas, evidencia de la ficha y citas textuales acotadas. |
 | Requisitos y políticas | Requisitos de bancos o entidades, documentos, restricciones, fechas y pasos de compra. | Pendiente; debe usar fuentes autorizadas y citas. |
-| Orquestador | Clasificar la solicitud, seleccionar agentes, reunir resultados y presentar una respuesta. | AG-08 Remy existe como clasificador inicial; falta convertirlo en coordinador real. |
+| Orquestador | Clasificar la solicitud, seleccionar agentes, reunir resultados y presentar una respuesta. | AG-08 Remy busca bienes y coordina AG-06 con AG-09 para un bien elegido; presenta una respuesta combinada y maneja fallos parciales. |
 | Extractor de PDF | Extraer información de carteles y documentos para revisión administrativa. | AG-02 implementado. |
 | Consulta documental | Responder sobre documentos aprobados con citas verificables. | AG-03 implementado. |
 
@@ -77,7 +77,7 @@ El orquestador no debe tener acceso ilimitado a la información del usuario. Deb
 
 ## Próximo entregable
 
-Integrar AG-09 y AG-06 dentro de Remy con una respuesta coordinada para un bien seleccionado. Después se implementará el agente de requisitos y políticas con una primera fuente oficial autorizada.
+Validar manualmente la respuesta combinada de Remy con las dos propiedades guardadas, comprobar los datos/citas contra las fichas originales y guardar capturas para la exposición. Después, definir el alcance y una fuente oficial para el agente de requisitos y políticas; no presentar requisitos bancarios sin fuente y fecha verificables.
 
 ## Decisiones pendientes
 

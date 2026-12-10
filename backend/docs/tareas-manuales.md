@@ -1,6 +1,18 @@
 # Tareas manuales de Kevin
 
-## Actualizacion de n8n — 9 de diciembre de 2026
+## Trabajo manual prioritario — 10 de diciembre de 2026
+
+- [x] Aplicar `database/migrations/026_ai_execution_agent_09.sql` en Supabase SQL Editor. Kevin confirmó que terminó con `Success. No rows returned`.
+- [ ] Antes del próximo `supabase db push`, comparar `supabase migration list` con el esquema remoto: la migración se aplicó desde SQL Editor, así que podría no figurar en el historial CLI. Reconciliar el historial antes de enviar migraciones para evitar divergencia.
+- [x] El backend activo confirma conexión a PostgreSQL: responde `status: ok`, `database: ok`.
+- [x] La aplicación devuelve dos fichas BN existentes con `sourceEvidence` guardada en `assets.details`.
+- [ ] Como comprador, abrir las fichas de Alajuela y Monteverde. Confirmar que AG-09 deja área construida y condición general como datos faltantes cuando la ficha no los informa; en Monteverde, el mal estado debe atribuirse solo a las construcciones.
+- [ ] En Remy, buscar una de esas propiedades, elegir **Analizar este bien** y comprobar que reúna la explicación económica de AG-06 y el análisis técnico AG-09 con enlace a la fuente.
+- [ ] Revisar RemateScore en la ficha con el perfil actual y guardar una captura. El puntaje es afinidad preliminar y sus ponderaciones todavía son una propuesta académica.
+- [ ] Confirmar que el lote de prueba de WF-01 llegó a **Importaciones** y rechazarlo si está pendiente.
+- [ ] Guardar capturas/resultados para la exposición y cotejar con el profesor las tareas que requieren aceptación.
+
+## n8n — verificación reportada el 9 de diciembre de 2026
 
 - [x] **WF-02:** importado y publicado; se observaron tres ejecuciones exitosas. La programacion diaria a las 8:00 `America/Costa_Rica` esta activa.
 - [x] **WF-01:** importado y ejecutado con ambos nodos exitosos.
@@ -10,20 +22,21 @@
 
 El token de n8n se roto durante la configuracion. No copiar valores de tokens desde capturas o conversaciones; el valor vigente debe coincidir entre `backend/.env` y la credencial HTTP Header Auth de n8n.
 
-Revisión del 7 de diciembre de 2026. Usá esta lista al preparar las pruebas con servicios reales. El desarrollo y las pruebas locales pueden continuar mientras estos puntos estén pendientes.
+Usá los pasos siguientes para operaciones que requieren tu cuenta o decisión. Las casillas se actualizan con la evidencia compartida; no contienen claves.
 
 ## Prioridad de hoy: Supabase y primer origen de datos
 
 - [x] Elegir un proyecto Supabase dedicado `remateCR` (`hyhskwbqwmapyeeottzg`), activo en `us-east-2`.
-- [x] Aplicar el esquema sin los anuncios de demostración: 27 tablas, todas con RLS, Data API sin permisos para los roles públicos y 0 fichas en `assets`.
+- [x] Aplicar el esquema SQL: 27 tablas con RLS, Data API sin permisos de tabla para roles públicos. Actualmente hay dos propiedades BN en `assets`, actualizadas con campos y evidencia; no son fichas de demostración inventadas.
 - [x] Configurar `DATABASE_URL` en `.env` con **Connect → Session pooler** del dashboard de `remateCR`. No pegues la URI ni la contraseña en el chat, capturas o Git.
 - [x] Establecer `DEMO_DATA=0` en `.env`; se conservaron las demás claves locales.
 - [x] Arrancar el backend y revisar salud: inicio muestra PostgreSQL y demostración desactivada; `/api/v1/health` responde `status: ok`, `database: ok`.
 - [ ] Mantener el plan Free si no querés pagar; Supabase puede pausar proyectos Free sin actividad durante siete días.
-- [ ] Solicitar al BN autorización escrita que indique si RemateCR puede automatizar la consulta, almacenar los campos, mostrarlos públicamente y reutilizar sus fotografías, y con qué frecuencia. La autorización verbal reportada no se ha documentado como permiso para cada uno de esos usos.
+- [ ] Antes de una publicación pública, documentar con el BN el alcance permitido para automatizar la consulta, almacenar/mostrar campos y reutilizar fotografías, así como frecuencia y vigencia. Kevin informó autorización verbal para el uso académico; todavía no se ha registrado por escrito el alcance de cada uso.
 - [ ] Si el BN no responde hoy, escoger una alternativa: ingresar manualmente edictos públicos del Poder Judicial con enlace de origen y minimización de datos personales, o usar el formulario de publicaciones de RemateCR con permiso directo del propietario.
 - [x] Implementar consulta administrativa de archivos abiertos mensuales SICOP para localizar remates vigentes; la consulta es de solo lectura y no publica.
-- [ ] La base remota no tiene cuentas administradoras. Desde `backend/`, ejecutar `npm run admin:create` en una terminal interactiva; el comando crea la primera cuenta admin únicamente si no existe otra y pide aceptar las políticas. La contraseña se ingresa sin mostrarla y no se comparte por chat.
+- [x] El comando `npm run admin:create` informó que ya existe una cuenta administradora y no creó otra.
+- [ ] Iniciar sesión con esa cuenta administradora y conservar evidencia de las rutas autorizadas. Si no recordás la contraseña, usar la recuperación solo después de configurar SMTP; no crear otra cuenta ni enviar la contraseña por chat.
 - [ ] Iniciar sesión con esa cuenta, abrir **Importaciones**, escanear SICOP y abrir el número de procedimiento en el portal oficial. Revisar el cartel para confirmar que el bien sea individual, cuál es su precio y estado, las fechas y si sus fotos pueden reutilizarse. No aprobar el lote mixto detectado como una ficha individual.
 
 ### Estado de preparación técnica

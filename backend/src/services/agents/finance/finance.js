@@ -29,7 +29,7 @@ function explainSimulation(simulation, drivers) {
 }
 
 export function createFinanceAgent({ config, executions, fetchImpl = globalThis.fetch }) {
-  return async ({ actorId, simulation }) => {
+  return async ({ actorId, simulation, financialNotes = [] }) => {
     if (!config) throw new AppError(503, 'AI_NOT_CONFIGURED', 'El agente de costos aún no está configurado.');
     const id = await executions.begin('AG-06', actorId, config.model);
     let explanation;
@@ -50,6 +50,10 @@ export function createFinanceAgent({ config, executions, fetchImpl = globalThis.
       throw error;
     }
     await executions.finish(id, 'succeeded', 'OK');
-    return { explanation, model: usedModel };
+    return {
+      explanation,
+      model: usedModel,
+      sourceNotes: Array.isArray(financialNotes) ? financialNotes.slice(0, 12) : [],
+    };
   };
 }

@@ -1,6 +1,6 @@
 # Fuentes de datos del catálogo
 
-Revisado el 7 de diciembre de 2026. Este documento separa el catálogo de demostración de cualquier inventario real y define qué fuentes pueden evaluarse para RemateCR AI.
+Revisado el 10 de diciembre de 2026. Este documento separa el catálogo local de demostración del inventario obtenido desde fuentes, y define controles para evaluarlas en RemateCR AI.
 
 ## Estado actual
 
@@ -8,9 +8,9 @@ Revisado el 7 de diciembre de 2026. Este documento separa el catálogo de demost
 - La importación CSV y la revisión administrativa ya funcionan; una importación no publica bienes hasta que una persona administradora la aprueba.
 - El formulario de vendedor recibe propiedades y vehículos completos con 2–8 fotos, registra la autorización y deja el envío en revisión. El administrador puede aprobarlo o rechazarlo con motivo; solo las aprobaciones aparecen en el catálogo.
 - Las fotos de ejemplo son imágenes generadas para RemateCR AI y se identifican como ficticias. Las fotos cargadas se optimizan a WebP y se guardan en `.local/listing-images`, fuera del frontend.
-- No se han recibido publicaciones reales de vendedores ni se han cargado registros reales del Banco Nacional o del Poder Judicial. El almacenamiento de fotos aún es local, no apto para producción con disco efímero.
-- No se han publicado anuncios reales en el catálogo.
-- Kevin informa que un encargado del BN autorizó verbalmente el uso de sus datos. Los términos publicados de BN Venta de Bienes requieren autorización expresa y por escrito para otros usos. Para el trabajo académico, sin publicación pública, se implementó una integración acotada: lee los listados de propiedades y vehículos y guarda localmente solo la foto principal de cada bien seleccionado, sin datos de contacto; todo queda pendiente de revisión administrativa antes de entrar al catálogo. No debe usarse para republicar el catálogo del BN fuera de ese alcance.
+- Hay dos fichas de propiedades del BN guardadas en Supabase para la demostración académica; se consultaron sus fichas de detalle y se guardaron atributos, descripción, citas de origen y campos no informados. No se importaron datos de contacto.
+- El catálogo local de demostración continúa sin bienes ficticios. El almacenamiento local de las fotos importadas no es apto para producción con disco efímero.
+- Kevin informa que un encargado del BN autorizó verbalmente el uso de sus datos. Los términos publicados de BN Venta de Bienes requieren autorización expresa y por escrito para otros usos. El adaptador está limitado al flujo académico con revisión administrativa; antes de publicar el servicio o reutilizar imágenes fuera del alcance confirmado se debe documentar el permiso y su alcance.
 
 ## Opciones ordenadas
 
@@ -35,7 +35,7 @@ El Observatorio de Compra Pública ofrece archivos mensuales ZIP con CSV de SICO
 
 La comprobación del archivo de diciembre de 2026 encontró un remate abierto de un lote mixto de vehículos y microscopios. No encontró una ficha de propiedad apta para el catálogo. El monto del cartel corresponde al procedimiento y no se toma como precio individual del vehículo. Por eso el resultado aparece como referencia pendiente de revisión, no como anuncio. Los carteles deben confirmar el bien individual, precio, condición, vigencia e imágenes antes de preparar publicaciones.
 
-El servicio `bn-venta-bienes` consulta los listados públicos de BN Venta de Bienes (propiedades y vehículos), normaliza título, código, categoría, precio entero en colones, ubicación, descuento y enlace a la ficha, y los deja seleccionables desde Importaciones. Al importar genera el mismo CSV de staging que el flujo existente, con caché de 10 minutos, deduplicación por URL y revisión humana por fila. Además descarga la foto principal de cada bien desde los hosts permitidos, la convierte a WebP con `sharp` (máx. ~1280 px y 1,2 MB) y la guarda localmente; la foto solo se publica en el catálogo cuando el administrador aprueba la fila y se elimina si la rechaza. No visita las fichas de detalle ni copia nombres, correos o teléfonos.
+El servicio `bn-venta-bienes` consulta los listados públicos del BN, normaliza título, código, categoría, precio, ubicación, descuento y enlace, y deja los bienes seleccionables desde Importaciones. Para cada selección, consulta la ficha individual y extrae descripción, valores informativo/avalúo, folio, áreas y otros atributos solo cuando aparecen; guarda evidencia con cita, URL y fecha, además de observaciones explícitas sobre riesgos e importes condicionados. Al importar genera staging con deduplicación y revisión humana por fila. Si la imagen principal viene de un host permitido, la convierte a WebP y la guarda localmente; se publica solo al aprobar la fila y se elimina al rechazarla. No copia nombres, correos ni teléfonos. El parser y los límites están documentados en [Método de extracción por fuente](metodo-extraccion-fuentes.md).
 
 El sitio oficial del Boletín Judicial redirige sus consultas a Nexus.PJ; no se integró una API no documentada. Para bienes de instituciones, el archivo abierto de SICOP permite encontrar candidatos, pero la herramienta no replica los detalles ni las imágenes del cartel. La importación CSV existente sigue disponible para datos autorizados y revisión humana.
 

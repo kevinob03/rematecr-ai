@@ -35,8 +35,10 @@ export function configureAgentRoutes({ env = process.env, fetchImpl = globalThis
   const demoAccountsEnabled = env.DEMO_DATA === '1' || (env.NODE_ENV !== 'production' && !env.DATABASE_URL && env.DEMO_DATA !== '0');
   return ({ router, db, assets, preferences, requireRoles, simulate, validate, schemas }) => {
     const executions = createAiExecutionModel(db);
+    const financeAgent = createFinanceAgent({ config, executions, fetchImpl });
+    const technicalAgent = createTechnicalAgent({assets, executions});
     const controller = createFinanceController({
-      financeAgent: createFinanceAgent({ config, executions, fetchImpl }),
+      financeAgent,
       simulate,
       configured: Boolean(config),
     });
@@ -61,12 +63,12 @@ export function configureAgentRoutes({ env = process.env, fetchImpl = globalThis
       createAiExecutionsController(executions));
     router.get('/capabilities', (_req, res) => res.json({ financeAgent: Boolean(config), comparisonAgent: Boolean(config), searchAgent: Boolean(config), scoreAgent: true, extractAgent: Boolean(config), ragAgent: Boolean(config), remyAgent: Boolean(config), demoAccountsEnabled }));
     router.post('/agents/remy', requireRoles('buyer'), limit,
-      validate({body:z.strictObject({query:z.string().trim().min(2).max(500)})}),
-      createRemyController(createRemyAgent({config,assets,executions,fetchImpl})));
+      validate({body:z.strictObject({query:z.string().trim().min(2).max(500),assetId:schemas.id.optional()})}),
+      createRemyController(createRemyAgent({config,assets,executions,fetchImpl,financeAgent,technicalAgent})));
     router.get('/agents/score/:id', requireRoles('buyer'), validate({params:schemas.id}),
       createScoreController(createScoreAgent({config,assets,preferences:preferences.service,executions,fetchImpl})));
     router.get('/agents/technical/:id', requireRoles('buyer', 'admin'), validate({params:schemas.id}),
-      createTechnicalController(createTechnicalAgent({assets, executions})));
+      createTechnicalController(technicalAgent));
     router.post('/agents/extract', requireRoles('admin'), (req,res,next)=>{
       if(req.get('Content-Type')!=='application/pdf') return next(new AppError(415,'PDF_REQUIRED','Subí un archivo PDF.'));
       return express.raw({type:'application/pdf',limit:'8mb'})(req,res,next);

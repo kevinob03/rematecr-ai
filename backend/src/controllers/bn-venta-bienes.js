@@ -32,7 +32,11 @@ export function createBnVentaBienesController({bnVentaBienes, imports, imageStor
       const imageIdsByRowNumber = {};
       const detailsByRowNumber = Object.fromEntries(itemDetails.map((details,index)=>[index+2,{
         ...details,
-        location: items[index].location ? {label: items[index].location} : undefined,
+        location: {
+          ...(items[index].location ? {label: items[index].location} : {}),
+          ...(details.location || {}),
+        },
+        extractionMethod: 'bn-detail-evidence-v1',
       }]));
       try {
         for (const [index, buffers] of imageGroups.entries()) {
@@ -56,7 +60,7 @@ export function createBnVentaBienesController({bnVentaBienes, imports, imageStor
           price: itemDetails[index]?.informativeValue??item.price,
           appraisedValue: itemDetails[index]?.appraisedValue??null,
           sourceUrl: item.sourceUrl,
-          imageCount: item.imageUrls?.length ? 1 : 0,
+          imageCount: imageGroups[index]?.length ?? 0,
         }))});
       } catch (error) {
         const savedImages = savedGroups.flat();

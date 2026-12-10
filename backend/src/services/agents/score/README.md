@@ -1,5 +1,7 @@
-# AG-05 · Explicación de RemateScore
+# AG-05 - RemateScore
 
-El servicio calcula el desglose en Express. La versión `propuesta-0.1` usa únicamente el peso económico que puede comparar con los datos actuales. Uso y ubicación, atributos específicos y completitud quedan pendientes porque el perfil y las fichas aún no contienen evidencia estructurada suficiente.
+RemateScore calcula una afinidad parcial en Express sin depender del proveedor de IA. Usa el precio publicado frente al presupuesto, la categoría de interés guardada, los atributos estructurados de la ficha y la presencia de descripción, ubicación, fuente y fotografías.
 
-Mientras falte un componente, la respuesta usa `status: "not_evaluable"` y `score: null`. Los pesos y la versión son una propuesta del anteproyecto, no una regla de afinidad validada. El proveedor solo puede explicar los valores calculados y no recibe nombre, correo ni comentarios.
+Si hay factores sin evidencia, conserva los disponibles, devuelve `status: partial` y excluye los pesos faltantes del cálculo. `not_evaluable` queda reservado para cuando no hay evidencia puntuable. La respuesta incluye el peso utilizado y evidencia breve por factor. El puntaje no recomienda comprar ni sustituye una evaluación profesional.
+
+`propuesta-0.2-parcial` y sus ponderaciones son una propuesta académica no validada. Los datos de ubicación sirven para describir la ficha; como el perfil aún no guarda una ubicación deseada, RemateScore no afirma que la ubicación coincida con la preferencia del comprador.

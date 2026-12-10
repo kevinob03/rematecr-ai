@@ -211,6 +211,23 @@ svg { flex: none; }
 .technical-review ul { display: grid; gap: 6px; margin: 0; padding-left: 19px; color: var(--muted); font-size: .86rem; line-height: 1.45; }
 .technical-review p { color: var(--muted); font-size: .86rem; line-height: 1.45; }
 .technical-review > small { color: var(--muted); font-size: .76rem; }
+.technical-source-evidence q, .remy-financial-notes q { color: var(--muted); font-size: .82rem; line-height: 1.5; }
+.remy-analysis > header h2 { margin: 0; }
+.remy-analysis > header p { max-width: 78ch; color: var(--muted); line-height: 1.5; }
+.remy-asset-facts { display: grid; grid-template-columns: repeat(auto-fit,minmax(180px,1fr)); gap: 10px; }
+.remy-asset-facts > div { display: grid; gap: 4px; padding: 13px; border: 1px solid var(--line); border-radius: 13px; }
+.remy-asset-facts span, .remy-agent-result > small { color: var(--muted); font-size: .78rem; }
+.remy-agent-result { padding-top: 16px; border-top: 1px solid var(--line); }
+.remy-agent-result > h3, .remy-financial-notes h4 { margin: 0; font-size: 1rem; }
+.remy-agent-result > p, .remy-financial-notes > p { margin: 0; color: var(--muted); line-height: 1.5; }
+.remy-financial-notes { display: grid; gap: 8px; }
+.remy-financial-notes ul, .remy-items { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.remy-financial-notes li, .remy-items li { display: grid; gap: 5px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; }
+.remy-financial-notes li > small, .remy-items li small { display: block; color: var(--muted); font-size: .79rem; }
+.remy-items li { grid-template-columns: minmax(0,1fr) auto; align-items: center; }
+.remy-description { border-top: 1px solid var(--line); padding-top: 13px; }
+.remy-description > p { white-space: pre-wrap; max-height: 32rem; overflow: auto; color: var(--muted); font-size: .88rem; line-height: 1.5; }
+@media (max-width: 640px) { .remy-items li { grid-template-columns: 1fr; align-items: stretch; } }
 
 .button {
   display: inline-flex; justify-content: center; gap: 8px; align-items: center;

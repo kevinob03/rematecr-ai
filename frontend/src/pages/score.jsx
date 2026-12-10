@@ -4,8 +4,8 @@ import { api } from '../api/client.js'
 
 const labels = {
   economy: 'Presupuesto',
-  useAndLocation: 'Uso y ubicación',
-  attributes: 'Atributos del bien',
+  useAndLocation: 'Interés y ubicación',
+  attributes: 'Atributos informados',
   dataCompleteness: 'Datos disponibles',
 }
 
@@ -33,16 +33,17 @@ export function ScorePanel({ assetId }) {
   }
   return <section className="card source-card stack">
     <div className="panel-heading"><span className="panel-icon"><Sparkles size={19} aria-hidden="true" /></span><h2>RemateScore</h2></div>
-    <p>Afinidad preliminar basada en las preferencias y los datos disponibles. No representa rentabilidad ni seguridad del bien.</p>
+    <p>Afinidad preliminar según tu presupuesto e intereses y la evidencia disponible en la ficha. Los pesos son una propuesta; el resultado no representa rentabilidad ni seguridad del bien.</p>
     <div><button type="button" className="button secondary" disabled={state.pending} onClick={load}>
       {state.pending ? 'Evaluando…' : 'Consultar afinidad'}</button></div>
     {state.error && <p className="inline-error" role="alert">{state.error.message}</p>}
     {state.result && <div role="status" className="answer stack">
-      <p><strong>{state.result.status === 'not_evaluable' ? 'No evaluable con la evidencia disponible' : 'Puntaje preliminar · ' + state.result.score + '/100'}</strong></p>
-      <small>Pesos propuestos · versión {state.result.version}</small>
+      <p><strong>{state.result.status === 'not_evaluable' ? 'Sin evidencia suficiente' : state.result.status === 'partial' ? `Afinidad parcial · ${state.result.score}/100` : `Afinidad preliminar · ${state.result.score}/100`}</strong></p>
+      <small>{state.result.availableWeight}% del peso propuesto calculado · versión {state.result.version}</small>
       <dl className="totals-list">{state.result.breakdown.map(part => <div key={part.id}>
         <dt>{labels[part.id]} · {Math.round(part.weight * 100)}%</dt>
         <dd>{part.status === 'missing' ? 'Falta evidencia' : part.value + '/100'}</dd>
+        <small>{part.evidence}</small>
       </div>)}</dl>
       <p>{state.result.explanation}</p>
     </div>}

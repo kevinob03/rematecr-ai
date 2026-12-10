@@ -1,141 +1,82 @@
 # Estado y checklist de RemateCR AI
 
-## Actualizacion de revision del checklist docente — 9 de diciembre de 2026
+**Actualizado: 10 de diciembre de 2026.** Este documento refleja el código del repositorio, las comprobaciones ejecutadas en esta sesión y las confirmaciones manuales compartidas por Kevin. El avance no es una nota del profesor.
 
-Esta seccion reemplaza las notas de estado anteriores donde haya diferencias. Se basa en las fotos del checklist, el repositorio y evidencia compartida de n8n. El avance global estimado es **88% (queda 12%)**; no es una nota oficial. La ultima ejecucion registrada de `npm test` tuvo **29 pruebas aprobadas y 0 fallidas**.
+## Verificación de esta sesión
 
-### Parcial/No que ya avanzaron
+- [x] Backend: `npm test` — **47 aprobadas, 0 fallidas, 0 omitidas**; incluye pruebas con PostgreSQL embebido y respuestas externas simuladas.
+- [x] Frontend: `npm run build` completó correctamente con Vite.
+- [x] Backend en ejecución: `GET /api/v1/health` devolvió `status: ok`, `database: ok`.
+- [x] El usuario confirmó que ejecutó la migración `026_ai_execution_agent_09.sql` en el SQL Editor de Supabase y recibió `Success. No rows returned`.
+- [x] La misma modificación está versionada para Supabase en `supabase/migrations/20261210120000_ai_execution_agent_09.sql`; el SQL Editor remoto se modificó manualmente.
+- [x] La ficha de la aplicación conectada a la base remota devolvió las dos propiedades del catálogo con `sourceEvidence` versión `bn-detail-evidence-v1` y `financialNotes` cuando corresponden.
+- [x] Los cambios nuevos tienen pruebas automatizadas para extracción BN, AG-06, AG-08 y AG-09.
+- [ ] Falta el recorrido manual como comprador en la interfaz para revisar visualmente Análisis técnico, RemateScore y la respuesta combinada de Remy.
 
-- [x] **WF-02 Alertas:** importado y publicado en n8n; el historial compartido muestra tres ejecuciones exitosas. Tiene ejecucion diaria a las 8:00 en `America/Costa_Rica`.
-- [x] **WF-01 Ingreso CSV:** importado y ejecutado; la captura compartida mostro ambos nodos exitosos. Falta comprobar que el lote de prueba aparezca en RemateCR y rechazarlo/retirarlo para limpiar la cola.
-- [x] **APIs externas (53–57):** Hacienda esta integrada desde servicios del backend para tipo de cambio y consulta de identificacion/nombre, con timeout, manejo de errores y alternativa manual; no se exponen credenciales al frontend. Falta guardar evidencia de la prueba real y la aceptacion docente.
-- [x] **DER y diccionario (35–37):** `modelo-de-datos.md` contiene diagrama, PK/FK, tipos y revision de 3FN. Falta cotejarlo con el esquema remoto completo y obtener visto bueno del profesor.
-- [x] **Pruebas (68–72):** 29 aprobadas y 0 fallidas en la ultima ejecucion. Esto no demuestra por si solo toda la cobertura exigida: falta documentar casos y cobertura de middleware, controladores, servicios/agentes y comando unico.
-- [x] **Terminos y privacidad (66, 78–79):** registro tiene lectura ampliada y aceptacion explicita. Falta aprobacion del contenido final, datos reales del responsable, canales de contacto, plazos de conservacion y proveedores.
+## Trabajo realizado
 
-### Aun Parcial
+### Extracción de fichas BN
 
-- [ ] **BD y modelado (34, 38–41):** PostgreSQL/Supabase y entidades de usuarios, roles, auditoria, consentimientos y bajas existen. Falta revisar integralmente relaciones/cardinalidades, normalizacion, diccionario, migraciones y seed contra el checklist; la base remota no tiene fichas de muestra.
-- [ ] **Bcrypt/login (42):** bcrypt y autenticacion estan implementados, pero falta evidencia de pruebas especificas de hash/login y validacion docente.
-- [ ] **Agentes (48–51):** no esta demostrado que los ocho cumplan contratos independientes, acceso por rol, registro de uso en BD y documentacion completa. AG-04 sigue pendiente de definir/implementar.
-- [ ] **Rutas por rol (64):** existen guards frontend y autorizacion backend; falta demostrar el recorrido y bloqueo de cada rol con evidencia.
-- [ ] **Tests (69–72):** la suite pasa, pero la cobertura concreta de middlewares, controladores principales y servicios/agentes con respuestas externas simuladas debe cotejarse contra la rubrica.
-- [ ] **Baja de cuenta (80–83):** existe el flujo y la decision de conservar estadisticas anonimas. Falta probar correo SMTP, notificacion final, registro persistido y recorrido completo con evidencia.
+- [x] El adaptador consulta la ficha individual original y conserva URL y fecha de extracción.
+- [x] Extrae tipo de inmueble, área de terreno y construida, ubicación y los valores informativo y de avalúo; para vehículos extrae marca, modelo, año, kilometraje o condición solo cuando la ficha los expresa.
+- [x] Guarda evidencia de campos publicados y no publicados, con estado, unidad y cita breve. Un campo vacío no se completa por inferencia.
+- [x] Identifica frases de la descripción sobre servidumbres/gravámenes, linderos, servicios, ocupación, ambiente, reparaciones y observaciones de vehículos.
+- [x] Guarda por separado importes aproximados o condicionales descritos en la fuente. AG-06 los muestra como notas; no los suma automáticamente al costo de adquisición.
+- [x] Se actualizaron los dos registros existentes de propiedades en Supabase con los detalles extraídos, sin crear duplicados ni traer contactos.
+- [x] El método y los límites de extracción están documentados en [Método de extracción por fuente](metodo-extraccion-fuentes.md), diseñado para que una fuente futura como CCSS tenga un adaptador independiente.
 
-### Aun No / pendiente operativo
+### Agentes
 
-- [ ] **Fuente real para WF-01:** el flujo recibe CSV autenticado, pero no consulta automaticamente un portal/API de bienes. Elegir la fuente y confirmar permiso de recoleccion/publicacion requiere una decision humana.
-- [ ] **Administrador remoto:** Supabase esta conectado, pero falta ejecutar `npm run admin:create` para crear la cuenta admin.
-- [ ] **Cierre de produccion:** SMTP, dominio/HTTPS, respaldos y restauracion, revision de seguridad, almacenamiento persistente de fotos y despliegue siguen pendientes.
-- [x] **WF-03 fuera de alcance:** el profesor confirmo que WF-01 y WF-02 bastan.
+- [x] AG-09 Análisis técnico devuelve ventajas, riesgos citados, campos faltantes y completitud sin convertir una condición de construcciones en condición del terreno.
+- [x] AG-06 separa explicación de costos calculados de notas económicas publicadas en la descripción.
+- [x] AG-08 Remy ahora clasifica la intención; al solicitar análisis busca el bien, pide selección si hay varias coincidencias y coordina AG-06 y AG-09 para una ficha concreta. Si uno falla, conserva el resultado disponible y señala el estado parcial.
+- [x] Remy devuelve descripción, ubicación y enlace de procedencia del bien. La interpretación se limita a la ficha y a los importes registrados.
+- [x] Se implementó cobertura automatizada de estos comportamientos.
+- [ ] AG-04 Visión permanece reservado hasta definir imágenes autorizadas y los atributos visuales que debe detectar.
+- [ ] La validación académica de pesos de RemateScore y la matriz completa de permisos/documentación para cada agente todavía requieren revisión.
 
-**Manual inmediato:** confirmar el lote WF-01 en Importaciones y rechazarlo; crear la cuenta admin de Supabase; decidir fuente permitida para datos reales. WF-02 esta publicado, por lo que su programacion diaria esta activa.
+## Checklist docente: requisitos que estaban Parciales o No
 
-Revisado el 7 de diciembre de 2026. Las casillas marcadas describen funciones que ya están en el repositorio y en la demostración local. No implican que se hayan aceptado para producción ni que se hayan validado con servicios externos.
-
-## Avance estimado
-
-**Aproximadamente 84% completado; queda 16%.** Es una estimación por hitos ponderados, no un conteo de archivos o tareas. Considera anteproyecto y diseño (20%), aplicación principal (45%), gobernanza y seguridad (15%), integraciones y datos (10%), y validación y despliegue (10%). La conexión del backend al proyecto remoto y el uso de fuentes autorizadas siguen pendientes.
-
-| Hito | Peso | Avance estimado | Aporte al total |
-| --- | ---: | ---: | ---: |
-| Anteproyecto y diseño | 20% | 100% | 20% |
-| Aplicación full stack | 45% | 94% | 42.3% |
-| Gobernanza y seguridad | 15% | 75% | 11.25% |
-| Integraciones, automatizaciones y datos | 10% | 70% | 7% |
-| Validación y despliegue | 10% | 30% | 3% |
-| **Total aproximado** | **100%** |  | **83.55%** |
-
-Los porcentajes se redondean al reportarlos. Subirán cuando se completen o validen hitos; configurar proveedores, autorizar fuentes y decidir políticas sigue pendiente aunque el código local esté implementado.
-
-## Implementaciones acordadas
-
-- [x] **1. Producto local y preparación:** funcionalidades locales, revisión administrativa con trazabilidad, controles de seguridad documentados y preflight de producción incorporados. La aceptación automatizada y el despliegue se reservan para el cierre.
-- [ ] **2. Integraciones y fuentes:** IA, correo, WF-01 y WF-02 en n8n, y AG-04. Requiere configurar cuentas y definir fuentes permitidas. El profesor indicó que WF-01 y WF-02 bastan para la entrega; WF-03 queda fuera de alcance.
-- [ ] **3. Cierre:** ejecutar validación integral, resolver hallazgos, preparar infraestructura y desplegar con secretos y dominio finales.
-
-## Implementado en la demostración local
-
-- [x] Cadena Gemini → Groq → DeepSeek: cada proveedor se intenta una vez y se continúa ante errores HTTP, de red, timeout o JSON inválido; las ejecuciones registran proveedor y modelo. El panel incluye prueba sintética e historial paginado, protegido para administración y sin contenido de usuario.
-- [x] Gemini → Groq validado con consulta sintética. DeepSeek está habilitado con autorización del titular; su conexión directa y AG-06 se comprobaron con datos de demostración. Falta validar AG-07 con perfil comprador.
-- [x] Accesos rápidos locales para comprador, comprador 2, administrador y auditor; solo se muestran en desarrollo con datos de demostración activos.
-
-- [x] Proyecto full stack con frontend React, API Express por capas, base SQL, migraciones y cuentas ficticias para probar roles.
-- [x] Catálogo de bienes, filtros, fichas con procedencia y estado vacío para categorías sin datos autorizados.
-- [x] Fichas de propiedad y vehículo con características, descripción, ubicación general, contacto y galería accesible de fotos.
-- [x] Formulario público de envío de publicaciones con campos obligatorios por categoría, 2–8 fotos WebP, autorización para imágenes y aviso de exposición del contacto. Las solicitudes quedan pendientes de revisión.
-- [x] Cola administrativa para aprobar o rechazar publicaciones; solo al aprobar se crea una ficha visible. Rechazar requiere motivo y elimina las fotos almacenadas de esa solicitud.
-- [x] Catálogo local de demostración vacío; las fichas se reciben por importación autorizada o publicaciones revisadas.
-- [x] Las imágenes y seeds del catálogo ficticio fueron retirados del modo `DEMO_DATA=1`; las fotos de publicaciones nuevas siguen almacenándose localmente durante la revisión.
-- [x] No se copiaron bienes ni fotos de BN.
-- [x] Proyecto remoto Supabase `remateCR` (`hyhskwbqwmapyeeottzg`) creado y activo en `us-east-2`; esquema PostgreSQL desplegado, 27 tablas con RLS, Data API sin permisos de tabla para `anon`/`authenticated` y cero anuncios remotos de muestra.
-- [x] Migraciones remotas registradas: baseline con las 22 migraciones existentes y ajuste de `search_path` de la función de precios. Security Advisor ya no reporta funciones con `search_path` mutable; quedan 27 avisos informativos de RLS sin políticas, deliberados porque el acceso es únicamente por Express/Postgres.
-- [x] Primera fuente pública implementada como consulta de solo lectura a los archivos mensuales SICOP: la vista administrativa muestra remates abiertos y sus referencias oficiales; no crea publicaciones ni descarga fotos. En el archivo de diciembre solo apareció un lote mixto de vehículos y microscopios, sin fichas individuales listas para publicar.
-- [ ] La base remota todavía no tiene cuenta administradora. Se agregó un comando de bootstrap de un solo uso que crea la primera cuenta solo si no existe otra; hay que ejecutarlo desde una terminal interactiva.
-- [x] Backend conectado al Supabase remoto desde `.env`; arranca con `SQL: postgresql`, `DEMO_DATA=0` y la comprobación `/api/v1/health` devuelve `status: ok`, `database: ok`. La URI y la contraseña permanecen locales.
-- [x] Autenticación, roles, aceptación de políticas, recuperación de cuenta y gestión de sesiones.
-- [x] Simulador y comparación de costos; favoritos y preferencias del comprador.
-- [x] CRM de seguimiento con etapas y auditoría agregada. La baja aprobada elimina datos individuales y conserva únicamente estadísticas anónimas.
-- [x] Importación CSV para el administrador: validación, revisión fila por fila, bloqueo por posible duplicado e historial con estado de lote, revisor, fecha y motivo obligatorio de rechazo.
-- [x] Revisión de PDFs autorizados y consultas sobre páginas aprobadas, sujetas a proveedor de IA. Los rechazos requieren motivo y quedan en el historial administrativo.
-- [x] AG-01, AG-02, AG-03 y AG-05–AG-08 integrados en la aplicación. AG-05 mantiene sus pesos como propuesta y responde «No evaluable» cuando no hay evidencia suficiente.
-- [x] Exportación del workflow WF-02 en `n8n/workflows/WF-02_Alertas.json`.
-- [x] Anteproyecto, documentos técnicos, manual de tareas y material visual en `frontend/design/`.
+| Requisito de la rúbrica | Estado actual verificable | Pendiente para cerrarlo |
+| --- | --- | --- |
+| 34. Conexión a SQL relacional | Implementado y conectado; salud de la API y lecturas desde PostgreSQL/Supabase responden correctamente. | Adjuntar evidencia de conexión en la entrega y cotejar la instancia limpia. |
+| 35–37. DER, diccionario y 3FN | Diagrama, campos, tipos, PK/FK y revisión técnica están en [Modelo de datos](modelo-de-datos.md). | Cotejar todo con el esquema remoto y obtener aceptación del profesor. JSONB guarda detalles variables de fuentes y no se presenta como normalizado campo por campo. |
+| 38–41. Seguridad de datos, auditoría, gobernanza, scripts y seed | Hay usuarios/roles, bitácora de agentes, aceptación de políticas, flujo de baja y migraciones versionadas; las pruebas usan PostgreSQL embebido. | Hacer revisión final de todas las relaciones, seeds y migraciones en una instancia limpia y conservar evidencia. |
+| 42–47. Contraseñas, JWT y autorización | bcrypt, JWT con expiración y claims mínimos, cierre de sesión y middleware backend por rol están implementados. | Ejecutar y guardar recorrido manual por rol, incluyendo rechazo de acceso en endpoints protegidos. |
+| 48–51. Agentes | AG-01, AG-02, AG-03, AG-05, AG-06, AG-07, AG-08 y AG-09 cuentan con servicios separados; AG-04 está pendiente. Las ejecuciones disponibles se registran. | Verificar matriz de rol y trazabilidad agente por agente; completar documentación uniforme. AG-08 ahora coordina AG-06 y AG-09. |
+| 53–57. API externa | El backend integra Hacienda para tipo de cambio e identificación, con validación/timeout y alternativa manual en registro; no expone credenciales al frontend. | Guardar evidencia de una respuesta real vigente y documentar las APIs y sus límites en la entrega. |
+| 59–61. n8n | WF-01 y WF-02 están en la carpeta de workflows; el historial/capturas compartidos muestran ejecución de ambos flujos. El profesor indicó que WF-01 y WF-02 bastan y WF-03 no se exige. | Confirmar que el lote de prueba de WF-01 llegó a Importaciones y retirarlo; adjuntar exportaciones y evidencia de ejecución/documentación. |
+| 62–67. Frontend React y autenticación | Registro, inicio/cierre de sesión, aceptación de políticas, rutas protegidas y estados visuales están implementados. | Completar recorrido responsive y matriz de roles con capturas de evidencia. |
+| 68–72. Pruebas | `npm test` pasa con 47 casos; incluye flujos HTTP, servicios, agentes, entrada BN y fallos simulados. | Agregar/cotejar matriz de cobertura exhaustiva si la rúbrica requiere prueba de todos los controladores y middlewares. Los tests no sustituyen la aceptación manual. |
+| 78–83. Gobernanza (Ley 8968) | Existen páginas de privacidad/términos, aceptación registrada, rectificación y solicitud de baja; una baja aprobada conserva estadísticas anónimas. | Confirmar responsable y canal reales, plazos y proveedores; validar los textos con el profesor y probar notificación SMTP/recorrido completo. |
 
 ## Seguridad implementada en el código
 
-Estas medidas están implementadas en la demostración local. Su presencia en el código no equivale a una auditoría independiente ni confirma la configuración de producción.
+- [x] Contraseñas con bcrypt, mensajes de autenticación genéricos, JWT limitado y sesiones revocables.
+- [x] Autorización backend por rol, validación de entradas, límites de solicitudes y tamaño, protección de origen, Helmet/CSP y cabeceras de no-cache para respuestas sensibles.
+- [x] Secretos leídos desde el entorno del backend y `.env` excluido de Git; `.env.example` no contiene credenciales reales.
+- [x] Endpoint interno de n8n requiere token y compara la credencial en tiempo constante.
+- [x] Documentos/fotos se validan y quedan fuera del frontend; las citas documentales se contrastan con el texto extraído.
+- [ ] Antes de producción faltan revisión independiente, TLS y dominios finales, mínimo privilegio, respaldos con restauración probada, configuración CORS final y almacenamiento persistente de objetos.
 
-- [x] Contraseñas almacenadas con bcrypt; respuesta de inicio de sesión genérica y hash ficticio para reducir diferencias cuando el correo no existe.
-- [x] Sesiones firmadas con JWT limitado por algoritmo, emisor y audiencia, y respaldadas por sesiones revocables en la base de datos.
-- [x] Cookie de sesión `HttpOnly` y `SameSite=Strict`; en producción se marca `Secure`.
-- [x] Middleware de autorización por rol en las rutas protegidas del backend.
-- [x] Validación estricta de entradas con esquemas; límites de tamaño para JSON, CSV y PDFs, límite de filas, páginas y registro CSV.
-- [x] Protección de origen para solicitudes que modifican datos, cabeceras Helmet y política CSP.
-- [x] Límites de intentos para autenticación y consultas de IA; identificador de solicitud y `Cache-Control: no-store`.
-- [x] Restablecimiento de contraseña con token aleatorio de un solo uso almacenado como digest y vencimiento; revocación de sesiones después del cambio.
-- [x] Endpoint interno de n8n deshabilitado si falta el token; comparación de credenciales en tiempo constante.
-- [x] PDFs almacenados fuera del frontend, dentro de `.local/`, con permisos restrictivos; nombre sanitizado, tamaño y tipo verificados, y citas de IA comprobadas contra el texto original.
-- [x] Las fotos de publicaciones nuevas se reducen en el navegador, se validan como WebP y tienen límites de peso y cantidad; solo las asociadas a bienes aprobados se sirven públicamente. El endpoint de envío tiene límite de solicitudes.
-- [x] La configuración rechaza arranque de producción sin PostgreSQL, secreto JWT de al menos 32 bytes, datos demo desactivados y orígenes HTTPS explícitos.
-- [x] `.gitignore` excluye archivos `.env`, la base local y dependencias; solo se publica `.env.example` sin secretos.
-- [x] Comando `npm run preflight:production` que revisa la configuración requerida y avisa sobre integraciones faltantes sin imprimir secretos ni conectarse a servicios.
-- [x] Panel de **Integraciones** para el administrador: diferencia configuración presente de conexión comprobada y no muestra valores secretos.
+## Acciones que requieren a Kevin
 
-## Seguridad pendiente antes de producción
+1. **Probar la interfaz actual:** iniciar sesión como comprador, abrir las dos propiedades y revisar Análisis técnico; luego abrir Remy y seleccionar un bien para verificar respuesta combinada y enlace de fuente. Guardar capturas sin exponer datos privados.
+2. **Limpiar WF-01:** abrir Importaciones, comprobar el lote de prueba ejecutado en n8n y rechazarlo si llegó. No retirar otros lotes.
+3. **Cerrar evidencia del profesor:** enseñar el DER, diccionario, revisión de 3FN, el resultado de `npm test`, salud de Supabase y las ejecuciones de WF-01/WF-02. Preguntar si acepta el alcance de 2 workflows y el método de prueba de 3FN.
+4. **Confirmar uso BN antes de publicación pública:** conservar la autorización comunicada por Kevin y confirmar por escrito el alcance permitido para consulta automatizada, almacenamiento, exhibición y fotografías. La demo actual es académica y mantiene revisión administrativa.
+5. **Elegir integraciones finales:** habilitar SMTP si se quiere probar recuperación/baja por correo; confirmar proveedor y política de IA antes de producción.
+6. **Cierre de producción:** seleccionar hosting, dominio HTTPS, almacenamiento de imágenes, respaldos y rotación de secretos.
 
-- [ ] Configurar y proteger los secretos de producción: `JWT_SECRET`, `N8N_WORKFLOW_TOKEN`, proveedor de IA y credenciales SMTP. No reutilizar claves de demostración.
-- [ ] Configurar HTTPS en el host o proxy final y fijar `TRUST_PROXY_HOPS` solo al número real de proxies confiables.
-- [ ] Confirmar `CORS_ALLOWED_ORIGINS` con orígenes exactos y probar sesiones/cookies desde el dominio final.
-- [ ] Usar credenciales de base con privilegios mínimos; habilitar cifrado, copias de seguridad y comprobar una restauración en el proveedor elegido.
-- [ ] Acordar retención y eliminación de documentos subidos y registros operativos, además de los datos del CRM.
-- [ ] Revisar dependencias y realizar una revisión de seguridad y privacidad antes de publicar. No se marca como realizada en esta revisión.
-- [ ] Validar rate limits, recuperación de cuenta, permisos y manejo de archivos en el entorno de staging.
+## Avance aproximado
 
-## Pendiente de implementación en el repositorio
+**Aproximadamente 87% completado; queda cerca de 13%.** Es una estimación de hitos y no una calificación. Se calcula con el esquema previo de 20% anteproyecto/diseño, 45% aplicación, 15% gobernanza/seguridad, 10% integraciones y 10% validación/despliegue. La mayor parte restante depende de recorridos con cuentas y servicios reales, evidencia y aceptación del profesor, permisos de fuentes y preparación de producción.
 
-El análisis de fuentes está en [Fuentes de datos del catálogo](catalogo-fuentes-y-reutilizacion.md). A 3 de diciembre de 2026, no hay inventario real conectado: los bienes visibles siguen siendo demostrativos. BN autorizó verbalmente el uso según informó Kevin, pero los términos publicados piden autorización escrita para reutilizar contenido; no se ha hecho scraping ni se han copiado fichas/fotos. El Boletín Judicial es candidato para remates judiciales, pero Nexus.PJ no expone una API pública documentada que haya podido validar desde este entorno; no se marca una conexión automática como completada.
+## Referencias de continuidad
 
-El catálogo ya admite envíos de vendedores y revisión administrativa, pero no hay publicaciones reales recibidas. Las fichas de ejemplo y sus fotos son ficticias. Las fotos cargadas se almacenan localmente en `.local/listing-images`; antes de producción falta un almacenamiento de objetos persistente, textos finales de consentimiento/privacidad y una política de conservación y eliminación.
-
-- [ ] **WF-01: ingesta automática desde una fuente autorizada.** Endpoint y workflow n8n genérico implementados para recibir CSV autenticados y enviarlos a revisión; falta importar/configurar n8n, conectar el origen elegido y autorizar su uso y publicación.
-- [ ] **WF-01/WF-02 en n8n:** importar, configurar credenciales y URL alcanzable, ejecutar pruebas y guardar evidencia. El profesor confirmó que estos dos flujos bastan para la entrega; WF-03 no es requisito.
-- [ ] **AG-04: visión por computadora.** Falta definir imágenes autorizadas y qué atributos visibles debe describir; por eso no se inventa aún su alcance.
-- [ ] Completar la integración de los puntos anteriores con permisos, manejo de errores y documentación de operación.
-
-## Pendiente de configuración o decisión manual
-
-- [ ] Crear clave Groq en plan Free, dejar facturación desactivada y comprobar el fallback con datos ficticios; nunca pegar la clave en Git o en el chat.
-
-- [ ] Configurar un proveedor de IA y validar los agentes con una cuenta de prueba. Ver variables en [`.env.example`](../.env.example).
-- [ ] Configurar SMTP y comprobar recuperación de contraseña y correo de cierre con un buzón de prueba.
-- [ ] Importar y configurar WF-02 en la instancia final de n8n; crear la credencial secreta y confirmar que la URL del backend sea alcanzable.
-- [ ] Elegir y autorizar la fuente de datos de WF-01 y aportar un CSV de prueba o acceso API permitido.
-- [ ] Autorizar ejemplos de imágenes y definir los campos de AG-04.
-- [ ] Confirmar el contenido final de privacidad: canal para ejercer derechos, retención y proveedores autorizados.
-- [ ] Preparar el despliegue: proveedor, dominio, variables de entorno y base PostgreSQL administrada.
-- [ ] Ejecutar la suite automatizada y el recorrido de aceptación antes de considerar la entrega lista. No se marca como realizada en esta revisión.
-
-## Guía para continuar
-
-Las acciones que requieren cuentas, accesos o decisiones están detalladas en [Tareas manuales](tareas-manuales.md) y organizadas paso a paso en la [Guía manual por fases](guia-manual-por-fases.md). La explicación de lo que hoy puede hacer el sitio está en [Descripción del sitio](descripcion-del-sitio.md).
+- [Tareas manuales](tareas-manuales.md)
+- [Método de extracción por fuente](metodo-extraccion-fuentes.md)
+- [Modelo de datos](modelo-de-datos.md)
+- [Plan de pruebas](pruebas/README.md)
+- [Informe de pruebas](pruebas/informe-2026-12-10.md)
+- [Guía n8n](guia-conectar-n8n.md)

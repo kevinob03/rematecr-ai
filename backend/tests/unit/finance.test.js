@@ -59,6 +59,21 @@ test('AG-06 envía solo partidas conocidas y conserva el subtotal y la incertidu
   ]);
 });
 
+test('AG-06 conserva importes de la fuente separados del total automático', async () => {
+  const note = {
+    id: 'transfer_stamps_1', label: 'Timbres de traspaso', amount: 10500000,
+    currency: 'CRC', includedInAcquisitionTotal: false, status: 'approximate',
+    note: 'Verificar monto y vigencia.', quote: 'Monto aproximado de timbres de traspaso: ₡10.500.000,00.',
+  };
+  const executions = executionSpy();
+  const explain = createFinanceAgent({
+    config, executions, fetchImpl: async () => response({ driverIds: ['c1'] }),
+  });
+  const result = await explain({actorId: 'buyer-1', simulation, financialNotes: [note]});
+  assert.equal(result.sourceNotes.length, 1);
+  assert.equal(result.sourceNotes[0].includedInAcquisitionTotal, false);
+});
+
 test('AG-06 rechaza identificadores ajenos y texto adicional del proveedor', async () => {
   for (const selection of [
     { driverIds: ['c3'] },

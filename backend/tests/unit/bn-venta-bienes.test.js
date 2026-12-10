@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {parse} from 'csv-parse/sync';
 import sharp from 'sharp';
-import {createBnVentaBienesService, isAllowedImageUrl, parseBnListing, parsePriceColones} from '../../src/services/bn-venta-bienes.js';
+import {createBnVentaBienesService, isAllowedImageUrl, parseBnDetailPage, parseBnListing, parsePriceColones} from '../../src/services/bn-venta-bienes.js';
 import {createBnVentaBienesController} from '../../src/controllers/bn-venta-bienes.js';
 import {createListingImageStorage} from '../../src/services/listing-images.js';
 import {mkdtemp, readFile, stat, rm} from 'node:fs/promises';
@@ -79,6 +79,58 @@ test('BN-01 parsea precios en formato costarricense', () => {
   assert.equal(parsePriceColones('₡1.800.000'), 1800000);
   assert.equal(parsePriceColones(''), null);
   assert.equal(parsePriceColones('sin precio'), null);
+});
+
+test('BN-01b conserva área, tipo, ubicación y condición de construcciones con evidencia literal', () => {
+  const html = `<main><div class="bnv_contenedor"><div class="bnv_intro_left"><h3>Finca en Puntarenas, Monteverde (8679-1)</h3></div>
+    <div class="bnv_col_espe"><div class="bnv_txt_esp_no">6.604,51 m²</div><div class="bnv_txt_espe">Área terreno</div></div>
+    <div class="bnv_col_espe"><div class="bnv_txt_esp_no"> m²</div><div class="bnv_txt_espe">Área construcción</div></div>
+    <div class="bnv_ct_dr"><div class="bnv_txt_ubi_inter"><strong>Dirección inmueble:</strong> Puntarenas, Monteverde</div>
+      <div class="bnv_txt_ubi_inter"><strong>Provincia:</strong> PUNTARENAS</div>
+      <div class="bnv_txt_ubi_inter"><strong>Cantón:</strong> PUNTARENAS</div>
+      <div class="bnv_txt_ubi_inter"><strong>Distrito:</strong> MONTE VERDE</div></div>
+    <div class="bnv_des_info_inter"><p>Se trata de una finca en donde se ubican varias construcciones en mal estado de mantenimiento.</p>
+      <p>Monto aproximado a pagar por concepto de timbres de traspaso: ¢10.500.000,00.</p></div>
+    <div class="bnv_precio_interna">₡182.476.406,63</div><div class="bnv_txt_avaluo_inter">₡182.476.406,63</div>
+    <div class="bnv_txt_folio_interna">Folio real: 6-15495-000</div></div></main>`;
+  const parsed = parseBnDetailPage(html, {
+    category: 'property', typeLabel: 'Inmobiliario', title: 'Finca en Puntarenas, Monteverde (8679-1)',
+    sourceUrl: 'https://ventadebienes.bncr.fi.cr/propiedades/finca-8679-1', extractedAt: '2026-12-10T18:00:00.000Z',
+  });
+  assert.equal(parsed.propertyType, 'farm');
+  assert.equal(parsed.propertyTypeLabel, 'Finca');
+  assert.equal(parsed.landAreaM2, 6604.51);
+  assert.equal(parsed.constructionAreaM2, undefined);
+  assert.equal(parsed.constructionCondition, 'poor');
+  assert.equal(parsed.constructionConditionScope, 'construcciones');
+  assert.equal(parsed.location.province, 'PUNTARENAS');
+  assert.equal(parsed.location.district, 'MONTE VERDE');
+  assert.equal(parsed.sourceEvidence.fields.landAreaM2.status, 'reported');
+  assert.equal(parsed.sourceEvidence.fields.constructionAreaM2.status, 'not_reported');
+  assert.equal(parsed.sourceEvidence.fields.constructionCondition.scope, 'construcciones');
+  assert.equal(parsed.financialNotes[0].amount, 10500000);
+  assert.match(parsed.financialNotes[0].quote, /¢10\.500\.000,00/);
+  assert.equal(parsed.financialNotes[0].includedInAcquisitionTotal, false);
+});
+
+test('BN-01c extrae datos explícitos de vehículo y deja kilometraje ausente si no puede verificarse', () => {
+  const html = `<main><div class="bnv_contenedor"><div class="bnv_intro_left"><h3>Vehículo Hyundai CCL837 (8329-1)</h3>
+    <div class="bnv_txt_folio_interna">Placa: CCL837 Marca: HYUNDAI</div></div>
+    <div class="bnv_des_info_inter"><p>Automóvil marca HYUNDAI, estilo ACCENT GLS, año 2016. El estado general del vehículo es regular.</p>
+      <p>No se pudo comprobar el funcionamiento del motor ni realizar la lectura del kilometraje.</p>
+      <p>La Revisión Técnica Vehicular se encuentra vencida.</p></div></div></main>`;
+  const parsed = parseBnDetailPage(html, {
+    category: 'vehicle', title: 'Vehículo Hyundai', sourceUrl: 'https://ventadebienes.bncr.fi.cr/vehiculos-y-maquinaria/hyundai-8329-1',
+  });
+  assert.equal(parsed.make, 'HYUNDAI');
+  assert.equal(parsed.model, 'ACCENT GLS');
+  assert.equal(parsed.year, 2016);
+  assert.equal(parsed.condition, 'fair');
+  assert.equal(parsed.mileageKm, undefined);
+  assert.equal(parsed.sourceEvidence.fields.mileageKm.status, 'not_reported');
+  assert.ok(parsed.descriptionFindings.some(finding => finding.id === 'engine_unverified'));
+  assert.ok(parsed.descriptionFindings.some(finding => finding.id === 'mileage_unverified'));
+  assert.ok(parsed.descriptionFindings.some(finding => finding.id === 'inspection_expired'));
 });
 
 test('BN-02 extrae propiedades excluyendo otra sección y sin datos de contacto', () => {

@@ -12,5 +12,8 @@ Cada carpeta corresponde a un agente del anteproyecto. [AG-01](search/search.js)
 | AG-06 | [finance/](finance/) | Explicar los importes y los supuestos calculados en la simulación. |
 | AG-07 | [compare/](compare/) | Sintetizar diferencias entre bienes a partir de datos comparables. |
 | AG-08 | [remy/](remy/) | Guiar la evaluación usando herramientas de lectura autorizadas. |
+| AG-09 | [technical.js](technical.js) | Analizar la evidencia técnica publicada, citar hallazgos y señalar datos faltantes. |
 
-AG-08 está implementado como un asistente de consulta que clasifica la intención y llama únicamente herramientas internas de lectura. AG-04 permanece reservado; su implementación depende de definir fuentes de imágenes autorizadas y los campos que puede describir.
+AG-08 Remy clasifica la intención y, para el análisis de un bien, busca en el catálogo y coordina AG-06 (costos) con AG-09 (análisis técnico). Si hay varias coincidencias, pide elegir una; si uno de los análisis falla, mantiene el resultado del otro e informa que la respuesta es parcial. La respuesta incluye datos y fuente del bien.
+
+AG-09 es un agente técnico adicional que analiza atributos estructurados y hallazgos citados de la descripción. No inspecciona fotografías ni certifica el estado mecánico/estructural. AG-04 permanece reservado hasta definir fuentes de imágenes autorizadas y los atributos visuales que se permitiría describir.
