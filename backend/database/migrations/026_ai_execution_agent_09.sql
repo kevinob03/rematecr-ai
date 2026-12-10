@@ -1,5 +1,5 @@
 ALTER TABLE ai_executions
-  DROP CONSTRAINT IF EXISTS ai_executions_agent_code_check;
+  DROP CONSTRAINT ai_executions_agent_code_check;
 
 ALTER TABLE ai_executions
   ADD CONSTRAINT ai_executions_agent_code_check
