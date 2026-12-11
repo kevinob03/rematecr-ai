@@ -26,6 +26,7 @@ import { createListingSubmissionService } from './services/listing-submissions.j
 import { createListingImageStorage } from './services/listing-images.js';
 import { createSicopOpenDataService } from './services/sicop-open-data.js';
 import { createBnVentaBienesService } from './services/bn-venta-bienes.js';
+import { createPublicCatalogServices } from './services/public-catalogs.js';
 import { createHaciendaIdentificationService } from './services/hacienda-identification.js';
 import { repositoryRoot } from './config/env.js';
 
@@ -64,6 +65,7 @@ export function createApp({ db, config, staticDir, listingStorageDir, logger = c
       db, config, logger, auth, assets, audit, crm, imports, listings, preferences: { ...preferences, service: preferenceService },
       sicopOpenData: createSicopOpenDataService(),
       bnVentaBienes: createBnVentaBienesService(),
+      publicCatalogs: createPublicCatalogServices(),
       lookupIdentification,
       listingImages,
       simulate: createSimulator(assets),

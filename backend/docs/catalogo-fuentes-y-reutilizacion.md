@@ -39,6 +39,8 @@ El servicio `bn-venta-bienes` consulta los listados públicos del BN, normaliza 
 
 El sitio oficial del Boletín Judicial redirige sus consultas a Nexus.PJ; no se integró una API no documentada. Para bienes de instituciones, el archivo abierto de SICOP permite encontrar candidatos, pero la herramienta no replica los detalles ni las imágenes del cartel. La importación CSV existente sigue disponible para datos autorizados y revisión humana.
 
+Desde el 11 de diciembre de 2026, **CCSS** y **Banco Popular** también cuentan con adaptadores separados en Importaciones y usan la misma cola de revisión. La implementación, los estados que bloquean importación, los datos conservados y las acciones manuales están descritos en [Catálogos públicos para Importaciones](catalogos-publicos-importacion.md). BCR no se habilitó porque el sitio consultado bloqueó la automatización con protección anti-bot; no se intentó evadirla.
+
 ## Fuentes consultadas
 
 - [Boletín Judicial del Poder Judicial](https://boletinjudicial.poder-judicial.go.cr/)

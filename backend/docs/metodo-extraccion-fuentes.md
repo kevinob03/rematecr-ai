@@ -93,4 +93,4 @@ No se debe reutilizar selectores, nombres de campos ni reglas de BN como si fuer
 5. Agregar pruebas con HTML/documentos anonimizados, casos incompletos y cambios de formato; nunca depender de una sola ficha real para validar el parser.
 6. Incorporar los resultados mediante la cola de revisión, no directamente al catálogo público.
 
-El adaptador actual no consulta CCSS ni representa una integración con esa institución.
+Los adaptadores adicionales de CCSS y Banco Popular ya están implementados de forma independiente. Sus campos, reglas de disponibilidad, límites, fotos y recorrido manual están en [Catálogos públicos para Importaciones](catalogos-publicos-importacion.md). El adaptador CCSS conserva el estado “Próximamente en venta” y lo trata como no importable. Banco Popular vuelve a consultar la ficha seleccionada y elimina identificadores vehiculares/contactos reconocibles de la descripción que guarda. BCR no se integra mientras el portal aplique el bloqueo automatizado observado.

@@ -3,6 +3,7 @@ import {api,uploadPdf} from '../api/client.js'
 import {useRemote} from '../api/useRemote.js'
 import {Loading,PageHeading,Pagination,Problem} from '../components/ui.jsx'
 import {ActionDialog} from '../components/action-dialog.jsx'
+import {ExternalCatalogPanel} from '../components/external-catalog-panel.jsx'
 
 const BN_PAGE_SIZE=10
 
@@ -169,6 +170,12 @@ export function ImportReview(){
       <button type="button" role="tab" id="source-tab-bn" aria-controls="source-panel-bn"
         aria-selected={sourceTab==='bn'} className={sourceTab==='bn'?'import-tab active':'import-tab'}
         onClick={()=>setSourceTab('bn')}>BN Venta de Bienes</button>
+      <button type="button" role="tab" id="source-tab-ccss" aria-controls="source-panel-ccss"
+        aria-selected={sourceTab==='ccss'} className={sourceTab==='ccss'?'import-tab active':'import-tab'}
+        onClick={()=>setSourceTab('ccss')}>CCSS</button>
+      <button type="button" role="tab" id="source-tab-banco-popular" aria-controls="source-panel-banco-popular"
+        aria-selected={sourceTab==='banco-popular'} className={sourceTab==='banco-popular'?'import-tab active':'import-tab'}
+        onClick={()=>setSourceTab('banco-popular')}>Banco Popular</button>
     </div>
     {sourceTab==='sicop'&&<section className="card form-card stack" id="source-panel-sicop" role="tabpanel" aria-labelledby="source-tab-sicop">
       <h2>Remates públicos de SICOP</h2>
@@ -203,8 +210,8 @@ export function ImportReview(){
         <small>{bnPreview.notice}</small>
         {bnPreview.warnings?.length>0&&<ul>{bnPreview.warnings.map((warning,index)=><li key={index}>{warning}</li>)}</ul>}
         {bnPreview.items.length===0?<p>No se detectaron bienes en el catálogo consultado.</p>:<>
-          <div className="import-tabs" role="tablist" aria-label="Categoria del catalogo BN">
-            {[['all','Todos'],['property','Inmuebles'],['vehicle','Vehiculos']].map(([tab,label])=>{
+          <div className="import-tabs" role="tablist" aria-label="Categoría del catálogo BN">
+            {[['all','Todos'],['property','Inmuebles'],['vehicle','Vehículos']].map(([tab,label])=>{
               const count=tab==='all'?bnPreview.items.length:bnPreview.items.filter(item=>item.category===tab).length
               return <button type="button" role="tab" id={`bn-tab-${tab}`} aria-controls="bn-catalog-panel" key={tab}
                 aria-selected={bnCategoryTab===tab} className={bnCategoryTab===tab?'import-tab active':'import-tab'}
@@ -213,28 +220,28 @@ export function ImportReview(){
           </div>
           <div className="import-review-results" role="tabpanel" id="bn-catalog-panel" aria-labelledby={`bn-tab-${bnCategoryTab}`}>
             <label className="field import-search"><span>Buscar bienes</span>
-              <input type="search" maxLength={120} value={bnSearch} placeholder="Nombre, ubicacion, codigo o ano" onChange={event=>{setBnSearch(event.target.value);setBnPage(1)}}/>
+              <input type="search" maxLength={120} value={bnSearch} placeholder="Nombre, ubicación, código o año" onChange={event=>{setBnSearch(event.target.value);setBnPage(1)}}/>
             </label>
             <div className="import-table-toolbar">
               <label className="check-field"><input type="checkbox" disabled={bnPageImportable.length===0}
                 checked={bnPageImportable.length>0&&bnPageImportable.every(item=>bnSelected.has(item.sourceUrl))}
-                onChange={event=>selectVisibleBn(event.target.checked)}/> Seleccionar importables de esta pÃ¡gina</label>
+                onChange={event=>selectVisibleBn(event.target.checked)}/> Seleccionar importables de esta página</label>
               <div className="action-group"><span className="import-selection-count">{bnSelected.size} seleccionado(s)</span>
                 <button type="button" className="button primary" disabled={bnImporting||bnSelected.size===0} onClick={importBn}>
-                  {bnImporting?'Importando?':`Importar seleccionados (${bnSelected.size})`}</button></div>
+                  {bnImporting?'Importando…':`Importar seleccionados (${bnSelected.size})`}</button></div>
             </div>
             {bnVisibleItems.length===0?<p className="import-empty">No hay bienes que coincidan con estos filtros.</p>:<>
             <div className="import-table-scroll">
-              <table className="import-table bn-import-table"><thead><tr><th scope="col"><span className="sr-only">Seleccionar</span></th><th scope="col">Bien</th><th scope="col">Categor?a</th><th scope="col">Ubicaci?n y datos</th><th scope="col">Precio</th><th scope="col">Fotos</th><th scope="col">Estado</th><th scope="col">Fuente</th></tr></thead>
+              <table className="import-table bn-import-table"><thead><tr><th scope="col"><span className="sr-only">Seleccionar</span></th><th scope="col">Bien</th><th scope="col">Categoría</th><th scope="col">Ubicación y datos</th><th scope="col">Precio</th><th scope="col">Fotos</th><th scope="col">Estado</th><th scope="col">Fuente</th></tr></thead>
                 <tbody>{bnPageItems.map(item=><tr key={item.sourceUrl}>
-                  <td><input type="checkbox" aria-label={`Incluir ${item.title} en la importaci?n`} disabled={!item.canImport} checked={bnSelected.has(item.sourceUrl)}
+                  <td><input type="checkbox" aria-label={`Incluir ${item.title} en la importación`} disabled={!item.canImport} checked={bnSelected.has(item.sourceUrl)}
                     onChange={event=>toggleBn(item.sourceUrl,event.target.checked)}/></td>
                   <td className="import-item-cell"><details><summary>{item.title}</summary><div className="import-row-details">
-                    <p>{item.category==='vehicle'?'Veh?culo':'Propiedad'}{item.typeLabel&&item.category==='property'?` ? ${item.typeLabel}`:''}{item.code?` ? C?digo ${item.code}`:''}</p>
+                    <p>{item.category==='vehicle'?'Vehículo':'Propiedad'}{item.typeLabel&&item.category==='property'?` · ${item.typeLabel}`:''}{item.code?` · Código ${item.code}`:''}</p>
                     <a href={item.sourceUrl} target="_blank" rel="noreferrer">Ver ficha original en BN Venta de Bienes</a>
                   </div></details></td>
-                  <td>{item.category==='vehicle'?'Veh?culo':'Propiedad'}</td>
-                  <td>{item.location||'No informada'}{item.year?` ? A?o ${item.year}`:''}{item.discountPercent!==null&&item.discountPercent!==undefined?` ? ${item.discountPercent}% descuento`:''}</td>
+                  <td>{item.category==='vehicle'?'Vehículo':'Propiedad'}</td>
+                  <td>{item.location||'No informada'}{item.year?` · Año ${item.year}`:''}{item.discountPercent!==null&&item.discountPercent!==undefined?` · ${item.discountPercent}% descuento`:''}</td>
                   <td className="import-price">{item.price!==null&&item.price!==undefined?`CRC ${item.price.toLocaleString('es-CR')}`:'No indicado'}</td>
                   <td>{item.imageUrls?.length? <div className="bn-import-photos">{item.imageUrls.slice(0,3).map((url,index)=><a key={url} href={url} target="_blank" rel="noreferrer" aria-label={`Abrir foto ${index+1} de ${item.title}`}><img src={url} alt="" loading="lazy"/></a>)}{item.imageUrls.length>3&&<span>+{item.imageUrls.length-3}</span>}</div>:'-'}</td>
                   <td>{item.canImport?'Importable':'Falta precio'}</td><td><a href={item.sourceUrl} target="_blank" rel="noreferrer">Ficha BN</a></td>
@@ -247,6 +254,18 @@ export function ImportReview(){
         </>}
       </div>}
     </section>}
+    {sourceTab==='ccss'&&<ExternalCatalogPanel
+      catalog="ccss"
+      title="Catálogo de propiedades de la CCSS"
+      description="Consulta las propiedades que la Caja Costarricense de Seguro Social publica en sus catálogos IVM y Activos / SEM."
+      onImported={()=>{setPage(1);setHistoryPage(1);pending.retry();pendingSummary.retry();history.retry()}}
+    />}
+    {sourceTab==='banco-popular'&&<ExternalCatalogPanel
+      catalog="banco-popular"
+      title="Bienes adjudicados del Banco Popular"
+      description="Consulta inmuebles y vehículos publicados por el Banco Popular, con revisión de categoría, estado, precio, descripción e imagen antes de importarlos."
+      onImported={()=>{setPage(1);setHistoryPage(1);pending.retry();pendingSummary.retry();history.retry()}}
+    />}
     <form className="card form-card stack" onSubmit={submit}>
       <label className="field">Nombre de la fuente<input required maxLength={120} value={sourceName} onChange={e=>setSourceName(e.target.value)}/></label>
       <label className="field">Seleccionar archivo CSV<input type="file" accept=".csv,text/csv" onChange={loadCsv}/></label>

@@ -1,10 +1,12 @@
-import { lazy, Suspense, useState } from 'react'
-import { ArrowRight, CircleHelp, ClipboardList, ClipboardCheck, FileText, LayoutGrid, LogIn, LogOut, PlugZap, Scale, Search, ShieldCheck, Sparkles } from 'lucide-react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { ArrowRight, ChevronDown, CircleHelp, ClipboardList, ClipboardCheck, FileText, LayoutGrid, LogIn, LogOut, Moon, PlugZap, Scale, Search, ShieldCheck, Sparkles, Sun, UserRound } from 'lucide-react'
 import { Link, Navigate, NavLink, Outlet, Route, Routes, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { Empty, Loading, PageHeading, Problem } from '../components/ui.jsx'
 import { useComparison } from '../app/comparison.jsx'
 import { ROLE } from '../app/format.js'
 import { useSession } from '../app/session.jsx'
+import { applyTheme, persistTheme } from '../app/theme.js'
+import { AccessibilityControl } from '../app/accessibility.jsx'
 import { CatalogPage, AssetPage, FavoritesPage } from '../pages/catalog.jsx'
 import { Bookmark } from 'lucide-react'
 import { FileCheck2 } from 'lucide-react'
@@ -50,7 +52,7 @@ function HeaderSearch({ initial }) {
   return <form className="header-search" role="search" onSubmit={submit}>
     <label className="sr-only" htmlFor="search-assets">Buscar bienes</label>
     <input id="search-assets" type="search" value={input} onChange={event => setInput(event.target.value)} maxLength={100} placeholder="Buscar bienes" />
-    <button aria-label="Buscar bienes" type="submit"><Search size={17} /></button>
+    <button aria-label="Buscar bienes" type="submit"><Search size={17} aria-hidden="true" /></button>
   </form>
 }
 
@@ -61,13 +63,38 @@ function Shell() {
   const [query] = useSearchParams()
   const [signOutError, setSignOutError] = useState(null)
   const [signingOut, setSigningOut] = useState(false)
+  const [theme, setTheme] = useState(() => document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light')
+  const accountMenuRef = useRef(null)
   const navigate = useNavigate()
+  useEffect(() => {
+    applyTheme(theme)
+    persistTheme(theme)
+  }, [theme])
+  useEffect(() => {
+    function closeAccountMenu(event) {
+      const menu = accountMenuRef.current
+      if (menu?.open && !menu.contains(event.target)) menu.open = false
+    }
+    function handleAccountMenuKey(event) {
+      const menu = accountMenuRef.current
+      if (event.key === 'Escape' && menu?.open) {
+        menu.open = false
+        menu.querySelector('summary')?.focus()
+      }
+    }
+    document.addEventListener('pointerdown', closeAccountMenu)
+    document.addEventListener('keydown', handleAccountMenuKey)
+    return () => {
+      document.removeEventListener('pointerdown', closeAccountMenu)
+      document.removeEventListener('keydown', handleAccountMenuKey)
+    }
+  }, [])
   async function endSession() {
     setSigningOut(true)
     setSignOutError(null)
     try {
       await logout()
-      navigate('/')
+      navigate('/login', { replace: true })
     } catch (error) { setSignOutError(error) }
     finally { setSigningOut(false) }
   }
@@ -77,10 +104,41 @@ function Shell() {
       <Brand />
       <div className="topbar-controls">
         <HeaderSearch key={location.pathname + location.search} initial={location.pathname === '/' ? query.get('q') || '' : ''} />
-        {user ? <div className="account">
-          <Link to="/perfil" aria-label="Mi cuenta"><strong>{user.name || user.email}</strong><small> · {ROLE[user.role]}</small></Link>
-          <button type="button" className="account-button" onClick={endSession} disabled={signingOut} aria-label="Cerrar sesión" title="Cerrar sesión"><LogOut size={20} aria-hidden="true" /></button>
-        </div> : pending ? null : <Link to="/login" className="button secondary header-login"><LogIn aria-hidden="true" size={17} /> <span>Iniciar sesión</span></Link>}
+        <button
+          type="button"
+          className="theme-toggle"
+          aria-label={`Cambiar a tema ${theme === 'dark' ? 'claro' : 'oscuro'}`}
+          aria-pressed={theme === 'dark'}
+          title={`Cambiar a tema ${theme === 'dark' ? 'claro' : 'oscuro'}`}
+          onClick={() => setTheme(current => current === 'dark' ? 'light' : 'dark')}
+        >
+          {theme === 'dark' ? <Sun size={17} aria-hidden="true" /> : <Moon size={17} aria-hidden="true" />}
+          <span>{theme === 'dark' ? 'Claro' : 'Oscuro'}</span>
+        </button>
+        <AccessibilityControl />
+        {user ? <details className="account-menu" ref={accountMenuRef}>
+          <summary className="account-menu-trigger" aria-label={`Abrir menú de cuenta de ${user.name || user.email}`} title="Menú de cuenta">
+            <UserRound size={19} aria-hidden="true" />
+            <ChevronDown className="account-menu-chevron" size={14} aria-hidden="true" />
+          </summary>
+          <div className="account-dropdown" aria-label="Opciones de cuenta">
+            <div className="account-dropdown-identity">
+              <strong>{user.name || user.email}</strong>
+              <small>{ROLE[user.role]}</small>
+            </div>
+            <Link to="/perfil" className="account-dropdown-action" onClick={() => { accountMenuRef.current.open = false }}>
+              <UserRound size={17} aria-hidden="true" /> Mi perfil
+            </Link>
+            <button
+              type="button"
+              className="account-dropdown-action"
+              onClick={() => { accountMenuRef.current.open = false; endSession() }}
+              disabled={signingOut}
+            >
+              <LogOut size={17} aria-hidden="true" /> {signingOut ? 'Cerrando sesión…' : 'Cerrar sesión'}
+            </button>
+          </div>
+        </details> : pending ? null : <Link to="/login" className="button secondary header-login"><LogIn aria-hidden="true" size={17} /> <span>Iniciar sesión</span></Link>}
       </div>
     </header>
     <aside className="rail">

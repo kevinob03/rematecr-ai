@@ -12,12 +12,13 @@ import { createImportsController } from '../controllers/imports.js';
 import { createListingSubmissionController } from '../controllers/listing-submissions.js';
 import { createSicopOpenDataController } from '../controllers/sicop-open-data.js';
 import { createBnVentaBienesController } from '../controllers/bn-venta-bienes.js';
+import { createPublicCatalogsController } from '../controllers/public-catalogs.js';
 import { createIdentificationController } from '../controllers/identification.js';
 import { limitLogin, limitListingSubmission } from '../middlewares/request.js';
 import { validate } from '../middlewares/validate.js';
 import { schemas } from './schemas.js';
 
-export function createApiRouter({ db, config, logger, auth, assets, audit, crm, imports, listings, preferences, simulate, requireRoles, configureRoutes, sicopOpenData, bnVentaBienes, listingImages, lookupIdentification }) {
+export function createApiRouter({ db, config, logger, auth, assets, audit, crm, imports, listings, preferences, simulate, requireRoles, configureRoutes, sicopOpenData, bnVentaBienes, publicCatalogs, listingImages, lookupIdentification }) {
   const router = Router();
   const authController = createAuthController(auth, config);
   const assetController = createAssetController(assets);
@@ -26,6 +27,7 @@ export function createApiRouter({ db, config, logger, auth, assets, audit, crm, 
   const listingController = createListingSubmissionController(listings);
   const sicopController = createSicopOpenDataController(sicopOpenData);
   const bnController = bnVentaBienes ? createBnVentaBienesController({bnVentaBienes, imports, imageStorage: listingImages}) : null;
+  const publicCatalogsController = publicCatalogs ? createPublicCatalogsController({catalogs: publicCatalogs, imports, imageStorage: listingImages}) : null;
 
   router.post('/listing-submissions',limitListingSubmission(),express.json({limit:'16mb'}),
     validate({body:schemas.listingSubmission}),listingController.submit);
@@ -65,6 +67,14 @@ export function createApiRouter({ db, config, logger, auth, assets, audit, crm, 
     router.post('/imports/bn-venta-bienes',requireRoles('admin'),validate({body:schemas.bnImport}),bnController.importSelected);
     router.get('/imports/:rowId/images/:imageId',requireRoles('admin'),
       validate({params:schemas.importImageParams}),bnController.pendingImage);
+  }
+  if (publicCatalogsController) {
+    router.get('/imports/public-catalogs/:catalog/preview',requireRoles('admin'),
+      validate({params:schemas.publicCatalogParams}),publicCatalogsController.preview);
+    router.get('/imports/public-catalogs/:catalog/images/:itemId',requireRoles('admin'),
+      validate({params:schemas.publicCatalogImageParams}),publicCatalogsController.previewImage);
+    router.post('/imports/public-catalogs/:catalog',requireRoles('admin'),
+      validate({params:schemas.publicCatalogParams,body:schemas.publicCatalogImport}),publicCatalogsController.importSelected);
   }
   router.get('/imports/pending/summary',requireRoles('admin'),importsController.pendingSummary);
   router.get('/imports/pending',requireRoles('admin'),validate({query:schemas.importPending}),importsController.pending);

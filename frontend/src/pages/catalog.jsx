@@ -1,12 +1,13 @@
-import { ArrowRight, Building2, CarFront, FileText, Plus, Scale, ShieldCheck, Tag, Check, SearchX, Headset, MapPin, Mail, Phone, MessageCircle, Images, ClipboardCheck, Trash2, Navigation, ExternalLink } from 'lucide-react'
+import { ArrowRight, Building2, CarFront, FileText, Plus, Scale, ShieldCheck, Tag, Check, SearchX, Headset, MapPin, Mail, Phone, MessageCircle, Images, ClipboardCheck, Trash2, Navigation, ExternalLink, Pause, Play } from 'lucide-react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { useRemote } from '../api/useRemote.js'
 import { api } from '../api/client.js'
 import { useComparison } from '../app/comparison.jsx'
 import { CATEGORY, money, moneyExact } from '../app/format.js'
 import { useSession } from '../app/session.jsx'
+import { useAccessibility } from '../app/accessibility.jsx'
 import { NaturalSearch } from './natural-search.jsx'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { FavoriteButton, PriceRange, PriceHistory } from './catalog-controls.jsx'
 import { DollarReference } from '../components/exchange.jsx'
 import { ScorePanel } from './score.jsx'
@@ -122,6 +123,7 @@ function LocationPanel({ location }) {
 
 export function CatalogPage() {
   const { user } = useSession()
+  const { preferences } = useAccessibility()
   const [params, setParams] = useSearchParams()
   const requestedCategory = params.get('categoria')
   const category = requestedCategory === 'vehicle' || requestedCategory === 'property' ? requestedCategory : ''
@@ -137,6 +139,27 @@ export function CatalogPage() {
   if (page > 1) query.set('page', String(page))
   const catalog = useRemote('/assets' + (query.size ? '?' + query.toString() : ''))
   const items = catalog.data?.items || []
+  const heroImages = items.filter(item => item.coverImage)
+  const [activeHeroImage, setActiveHeroImage] = useState(0)
+  const [heroPaused, setHeroPaused] = useState(false)
+
+  useEffect(() => {
+    setActiveHeroImage(0)
+  }, [category, search, page])
+
+  useEffect(() => {
+    if (heroImages.length < 2 || preferences.reducedMotion || heroPaused) return undefined
+    const timer = window.setInterval(() => setActiveHeroImage(index => (index + 1) % heroImages.length), 5200)
+    return () => window.clearInterval(timer)
+  }, [heroImages.length, preferences.reducedMotion, heroPaused])
+
+  function controlHeroImages() {
+    if (preferences.reducedMotion) {
+      setActiveHeroImage(index => (index + 1) % heroImages.length)
+      return
+    }
+    setHeroPaused(paused => !paused)
+  }
 
   function selectCategory(next) {
     const filters = new URLSearchParams(params)
@@ -155,8 +178,24 @@ export function CatalogPage() {
         <Link className="button secondary catalog-submit-link" to="/publicar"><Plus size={16} aria-hidden="true" /> Publicar un bien</Link>
       </div>
       <div className="hero-visual">
-        <img src="/images/auction-garage.webp" alt="" width="900" height="400" />
-        <small>Imagen ilustrativa</small>
+        <img
+          key={heroImages[activeHeroImage]?.coverImage || 'hero-fallback'}
+          className={heroImages.length ? 'hero-image is-catalog-image' : 'hero-image'}
+          src={heroImages[activeHeroImage]?.coverImage || '/images/auction-garage.webp'}
+          alt=""
+          width="900"
+          height="400"
+        />
+        <small>{heroImages[activeHeroImage]?.title || 'Imagen ilustrativa'}</small>
+        {heroImages.length > 1 ? <button
+          type="button"
+          className="hero-rotation-toggle"
+          aria-label={preferences.reducedMotion ? 'Mostrar la siguiente imagen del catálogo' : heroPaused ? 'Reanudar cambio automático de imágenes' : 'Pausar cambio automático de imágenes'}
+          aria-pressed={preferences.reducedMotion ? undefined : heroPaused}
+          onClick={controlHeroImages}
+        >
+          {preferences.reducedMotion ? <ArrowRight size={17} aria-hidden="true" /> : heroPaused ? <Play size={16} aria-hidden="true" /> : <Pause size={16} aria-hidden="true" />}
+        </button> : null}
       </div>
     </section>
     {user?.role === 'buyer' && <NaturalSearch key={params.toString()} apply={setParams} />}
@@ -179,14 +218,14 @@ export function CatalogPage() {
       })}>Quitar búsqueda</button> : null}
     </div>
     {catalog.pending ? <Loading label="Cargando catálogo" /> : catalog.error ? <Problem error={catalog.error} retry={catalog.retry} /> :
-      <div className="split">
+      <div className="catalog-content">
+        <aside className="catalog-summary" aria-label="Resumen del catálogo"><EstimatePanel items={items} /><CatalogSource /></aside>
         {items.length ? <section className="card catalog-results">
           <div className="section-heading"><div><h2>{search ? 'Resultados de búsqueda' : 'Bienes disponibles'}</h2>{search ? <p>Resultados para «{search}»</p> : null}</div><span>{items.length} {items.length === 1 ? 'bien' : 'bienes'}</span></div>
           <div className="asset-list">{items.map(item => <AssetRow asset={item} canDelete={user?.role === 'admin'} onDeleted={catalog.retry} key={item.id} />)}</div>
         </section> : <Empty icon={SearchX} title={category === 'property' && !search ? 'Sin inmuebles en el catálogo' : 'No encontramos bienes'} action={<button className="button secondary" onClick={() => setParams({})}>Ver todos los bienes</button>}>
           {category === 'property' && !search ? 'Podés explorar los vehículos disponibles para la demostración.' : 'Cambiá los filtros o probá con otra búsqueda.'}
         </Empty>}
-        <aside className="stack" aria-label="Resumen del catálogo"><EstimatePanel items={items} /><CatalogSource /></aside>
       </div>}
     {catalog.data ? <Pagination page={page} nextPage={catalog.data.nextPage} onChange={number => setParams(old => {
       const next = new URLSearchParams(old)

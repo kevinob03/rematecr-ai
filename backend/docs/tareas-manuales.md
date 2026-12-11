@@ -111,6 +111,17 @@ El formulario y la revisión están implementados para demostración. Los campos
 
 Las variables disponibles figuran en el [ejemplo de entorno](../.env.example). Guardá los secretos solo en el entorno correspondiente. Para cerrar un punto basta anotar fecha y resultado en esta lista. Los enlaces de recuperación, contraseñas y claves de proveedor son privados.
 
+## Verificar los nuevos catálogos de Importaciones
+
+La guía está en [Catálogos públicos para Importaciones](catalogos-publicos-importacion.md). El backend que ya estaba abierto antes de integrar estas fuentes todavía necesita reiniciarse para cargar las nuevas rutas.
+
+- [ ] En la terminal del backend, presionar `Ctrl+C` y volver a iniciarlo desde `backend/` con `npm run dev`. No hace falta cerrar el frontend.
+- [ ] Recargar RemateCR, entrar como administrador y abrir **Importaciones → CCSS**. Confirmar que los bienes con estado “Próximamente en venta” aparezcan solo para consulta y no puedan importarse.
+- [ ] Abrir **Importaciones → Banco Popular** y comparar una muestra de cada categoría con su ficha oficial: estado “En Venta”, precio, descripción, foto y ubicación.
+- [ ] Importar una sola ficha que la fuente marque “En Venta”; revisar que llegue a **Filas pendientes** con su fuente, descripción, precio e imagen. Luego rechazarla para limpiar la prueba.
+- [ ] Confirmar las condiciones de reutilización de datos e imágenes de CCSS y Banco Popular antes de aprobar públicamente una ficha.
+- [ ] Si el portal cambia o devuelve errores, conservar el mensaje y la URL oficial; no intentar evadir protecciones del sitio.
+
 ## Decisiones pendientes para publicar
 
 - [ ] **Confirmar la política de privacidad que se publicará.** Cuando esté listo el borrador, confirmá el canal real para ejercer derechos, los plazos de conservación y los proveedores autorizados. La decisión sobre el CRM ya quedó incorporada: al aprobar la baja se conservan únicamente estadísticas anónimas. La revisión termina cuando el contenido y el canal que verá el usuario tienen tu aprobación.

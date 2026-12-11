@@ -91,6 +91,17 @@ export const schemas = {
   bnImport:z.strictObject({
     urls:z.array(z.string().trim().url().max(2000).refine(value=>value.startsWith('https://ventadebienes.bncr.fi.cr/'),{message:'La URL debe pertenecer a BN Venta de Bienes.'})).max(500).optional(),
   }).strict(),
+  publicCatalogParams:z.strictObject({
+    catalog:z.enum(['ccss','banco-popular']),
+  }),
+  publicCatalogImageParams:z.strictObject({
+    catalog:z.enum(['ccss','banco-popular']),
+    itemId:z.string().regex(/^[a-z0-9:_-]{1,120}$/i),
+  }),
+  publicCatalogImport:z.strictObject({
+    ids:z.array(z.string().trim().min(1).max(120)).min(1).max(30)
+      .refine(ids=>new Set(ids).size===ids.length,{message:'No repitas bienes en la selección.'}),
+  }),
   importImageParams:z.strictObject({rowId:z.string().uuid(),imageId:z.string().uuid()}),
   importReview:z.strictObject({
     approve:z.boolean(),
